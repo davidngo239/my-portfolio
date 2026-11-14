@@ -1,0 +1,7 @@
+Moon color map: NASA Scientific Visualization Studio / Ernie Wright.
+Lunar Reconnaissance Orbiter (LROC/LOLA).
+https://svs.gsfc.nasa.gov/4720/
+Downloaded lroc_color_2k.jpg for the textured Three.js sphere.
+Atmosphere and dew shaders authored for this portfolio; visual research:
+https://threejs.org/examples/webgl_shaders_sky.html
+https://github.com/natTP/droplet-flow-simulation

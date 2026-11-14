@@ -1,0 +1,6 @@
+Temporary playlist: SoundHelix Song 1, 2 and 3
+Artist: T. Schürger
+Music generated with SoundHelix.
+Source: https://www.soundhelix.com/audio-examples
+Usage: audio examples may be used with credit to SoundHelix and the artist (checked 2026-11-14).
+Files are served locally; playback does not contact SoundHelix.

@@ -1,0 +1,3 @@
+Cloud sprite used by the installed @react-three/drei Cloud component.
+https://github.com/pmndrs/drei-assets/blob/9225a9f1fbd449d9411125c2f419b843d0308c9f/cloud.png
+The reference site assets and code are not copied.

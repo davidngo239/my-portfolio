@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { clampJourney,currentScreen,panelOffset,timelineIndex,SCREENS,TIMELINE_START,TIMELINE_END,TIMELINE_STOPS,CREDENTIAL_SCREEN,JOURNEY_LAST,nextJourneyStop,CONTACT_SCREEN,WORK_START,WORK_END,projectIndex } from './journey.js';
+test('journey reaches every chapter and clamps its endpoints',()=>{
+  assert.equal(clampJourney(-10),0);assert.equal(clampJourney(JOURNEY_LAST+10),JOURNEY_LAST);
+  for(const screen of SCREENS)assert.equal(currentScreen(screen),screen);
+  assert.equal(clampJourney(.37),.37);assert.equal(currentScreen(2.2),2);assert.equal(currentScreen(TIMELINE_START+.8),TIMELINE_START);
+});
+test('extended archive has 18 complete depth stops before credentials',()=>{
+  assert.equal(TIMELINE_STOPS,18);
+  for(let p=TIMELINE_START;p<=TIMELINE_END;p++){
+    assert.equal(panelOffset(TIMELINE_START,p),0);assert.equal(currentScreen(p),TIMELINE_START);assert.equal(timelineIndex(p),p-TIMELINE_START);
+  }
+  assert.equal(CREDENTIAL_SCREEN,TIMELINE_END+1);assert.equal(currentScreen(CREDENTIAL_SCREEN),CREDENTIAL_SCREEN);
+  assert.equal(timelineIndex(CREDENTIAL_SCREEN),TIMELINE_STOPS-1);
+});
+test('panel offsets remain continuous at every archive boundary',()=>{
+  for(const screen of SCREENS)for(let p=.01;p<=JOURNEY_LAST;p+=.01)assert.ok(Math.abs(panelOffset(screen,p)-panelOffset(screen,p-.01))<.011);
+});
+
+test('continue reads the current settled depth and exits the final archive stop',()=>{
+  assert.equal(nextJourneyStop(TIMELINE_START,TIMELINE_START),TIMELINE_START+1);
+  assert.equal(nextJourneyStop(TIMELINE_START,TIMELINE_END),CREDENTIAL_SCREEN);
+  assert.equal(nextJourneyStop(CREDENTIAL_SCREEN,CREDENTIAL_SCREEN),CONTACT_SCREEN);
+  assert.equal(nextJourneyStop(CONTACT_SCREEN,CONTACT_SCREEN),0);
+});
+
+test('Work scroll visits all projects before Loved, without tabs or extra chapters',()=>{
+  assert.deepEqual(SCREENS,[0,1,2,TIMELINE_START,CREDENTIAL_SCREEN,CONTACT_SCREEN]);
+  for(let p=WORK_START;p<=WORK_END;p++){
+    assert.equal(currentScreen(p),WORK_START);assert.equal(panelOffset(WORK_START,p),0);
+    assert.equal(projectIndex(p),p-WORK_START);assert.equal(nextJourneyStop(WORK_START,p),p+1);
+  }
+  assert.equal(TIMELINE_START,WORK_END+1);
+});

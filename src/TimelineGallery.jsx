@@ -1,0 +1,103 @@
+import { useEffect,useMemo,useRef } from 'react';
+import { useFrame,useThree } from '@react-three/fiber';
+import { Cloud,Clouds,useTexture } from '@react-three/drei';
+import { MeshBasicMaterial,MathUtils } from 'three';
+import { galleryPhotos } from './personal-content';
+import { galleryLayout } from './timeline-layout';
+import { TIMELINE_END,TIMELINE_START,viewOpacity,transitionOffset } from './journey';
+
+const skyVertex=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
+const skyFragment=`varying vec2 vUv;uniform float viewOpacity;void main(){vec3 top=vec3(.48,.51,.57),bottom=vec3(.70,.54,.47);gl_FragColor=vec4(mix(bottom,top,vUv.y),viewOpacity);}`;
+const beadFragment=`varying vec2 vUv;uniform float time,alpha;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 uv=vUv*vec2(8.,6.);vec2 cell=floor(uv);float seed=hash(cell);
+vec2 p=fract(uv)-vec2(.25+seed*.5,.3+fract(seed*13.)*.4);
+p.y+=sin(time*.35+seed*20.)*.025;
+if(seed>.83)p.y+=mod(time*.025+seed,.35);
+p*=vec2(1.,.85);float r=.028+seed*.05;float d=length(p)/r;
+float rim=exp(-pow((d-.88)*13.,2.));float spot=exp(-length((p/r)-vec2(-.28,.35))*14.);
+float lens=(1.-smoothstep(.2,.85,d))*.045;
+vec3 color=vec3(.82,.97,1.);float a=(rim*.25+spot*.8+lens)*alpha;
+gl_FragColor=vec4(color,a);}`;
+const banks=[
+  {p:[0,0,-24],bounds:[13,9,6],volume:24,color:'#aaa8b4',opacity:.52,seed:153},
+  {p:[-10,5,-12],bounds:[7,4,5],volume:24,color:'#aaa9b6',opacity:.62,seed:11},
+  {p:[13,-3,-18],bounds:[9,5,6],volume:22,color:'#e5b7a5',opacity:.6,seed:29},
+  {p:[-9,-8,-27],bounds:[10,6,8],volume:24,color:'#dfb6aa',opacity:.65,seed:47},
+  {p:[7,10,-34],bounds:[12,7,8],volume:20,color:'#a7a7b4',opacity:.6,seed:68},
+  {p:[-25,2,-45],bounds:[12,9,10],volume:24,color:'#a9abb8',opacity:.6,seed:85},
+  {p:[30,-2,-55],bounds:[15,10,12],volume:28,color:'#dfb9aa',opacity:.65,seed:109},
+  {p:[2,-20,-62],bounds:[18,11,10],volume:28,color:'#dfb9ad',opacity:.65,seed:121},
+];
+export default function TimelineGallery({ progress,motion,query,onSelect }) {
+  const {size}=useThree(),small=size.width<760;
+  const textures=useTexture(galleryPhotos.map(p=>p.image));
+  const layout=useMemo(()=>galleryLayout(size.width/size.height),[size.width,size.height]);
+  const cards=useRef([]),world=useRef(),cloudWorld=useRef(),sky=useRef(),hovered=useRef(-1),dewTime=useRef(0);
+  const pan=useRef({x:0,y:0}),drag=useRef(null),moved=useRef(false);
+  const canPick=(event,photo)=>event.object.parent.visible&&progress.current>=TIMELINE_START-.1&&progress.current<=TIMELINE_END+.1&&(!query||photo.title.toLowerCase().includes(query.toLowerCase()))&&!(event.nativeEvent.target instanceof Element&&event.nativeEvent.target.closest('button,a,input,nav,dialog,.music-player'));
+  useEffect(()=>{
+    const down=e=>{
+      if(progress.current<TIMELINE_START-.1||progress.current>TIMELINE_END+.1||e.pointerType==='touch'||e.target.closest('button,a,input,dialog,nav,.music-player'))return;
+      drag.current={x:e.clientX,y:e.clientY};moved.current=false;
+    };
+    const move=e=>{
+      if(!drag.current)return;
+      const dx=e.clientX-drag.current.x,dy=e.clientY-drag.current.y;
+      if(Math.abs(dx)+Math.abs(dy)>3)moved.current=true;
+      pan.current.x=Math.max(-8,Math.min(8,pan.current.x+dx*.018));
+      pan.current.y=Math.max(-5,Math.min(5,pan.current.y-dy*.018));
+      drag.current={x:e.clientX,y:e.clientY};
+    };
+    const up=()=>{drag.current=null;};
+    const key=e=>{
+      if(progress.current<TIMELINE_START-.1||progress.current>TIMELINE_END+.1||e.target.closest('input,button,a,dialog'))return;
+      if(e.key.toLowerCase()==='a')pan.current.x+=.6;
+      if(e.key.toLowerCase()==='d')pan.current.x-=.6;
+      if(e.key.toLowerCase()==='w')pan.current.y-=.6;
+      if(e.key.toLowerCase()==='s')pan.current.y+=.6;
+    };
+    window.addEventListener('pointerdown',down);window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('keydown',key);
+    return()=>{window.removeEventListener('pointerdown',down);window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('keydown',key);document.body.style.cursor='';};
+  },[progress]);
+  useFrame(({pointer},delta)=>{
+    if(motion)dewTime.current+=Math.min(delta,.05);
+    const history=Math.max(0,Math.min(TIMELINE_END-TIMELINE_START,progress.current-TIMELINE_START)),blend=motion?1-Math.exp(-Math.min(delta,.05)*4):1;
+    const sectionOpacity=viewOpacity(transitionOffset(TIMELINE_START,progress.current,progress.transition));
+    sky.current.uniforms.viewOpacity.value=sectionOpacity;
+    cloudWorld.current.traverse(object=>{if(object.material)object.material.opacity=sectionOpacity;});
+    world.current.position.x=MathUtils.lerp(world.current.position.x,pan.current.x+(motion?pointer.x*.25:0),blend);
+    world.current.position.y=MathUtils.lerp(world.current.position.y,pan.current.y+(motion?pointer.y*.15:0),blend);
+    world.current.position.z=-history*12;
+    cloudWorld.current.position.set(world.current.position.x*.28,world.current.position.y*.28,-Math.min(history,2)*5);
+    cards.current.forEach((group,i)=>{
+      if(!group)return;
+      const photo=galleryPhotos[i%galleryPhotos.length];
+      const depth=layout[i].z+world.current.position.z;
+      const imageAspect=textures[i%textures.length].image.width/textures[i%textures.length].image.height;
+      group.children.forEach(mesh=>{mesh.scale.x=imageAspect/(layout[i].width/layout[i].height);});
+      group.visible=depth<7.5&&depth>-125&&(!query||photo.title.toLowerCase().includes(query.toLowerCase()));
+      const arrival=Math.max(0,Math.min(1,(7.5-depth)/3));
+      group.children.forEach(mesh=>{if(mesh.material){mesh.material.transparent=true;mesh.material.opacity=arrival*sectionOpacity;if(mesh.material.uniforms?.time){mesh.material.uniforms.time.value=dewTime.current;mesh.material.uniforms.alpha.value=arrival*sectionOpacity;}}});
+      const scale=hovered.current===i?1.1:1;
+      group.scale.lerp({x:scale,y:scale,z:scale},blend);
+    });
+  });
+  return <>
+    <mesh position={[0,0,-115]} renderOrder={-100}><planeGeometry args={[360,240]}/><shaderMaterial ref={sky} uniforms={{viewOpacity:{value:1}}} transparent vertexShader={skyVertex} fragmentShader={skyFragment} depthWrite={false} toneMapped={false}/></mesh>
+    <group ref={cloudWorld} name="cloud-photo-world">
+      <Clouds texture="/images/journey/cloud.png" material={MeshBasicMaterial} limit={small?150:250} frustumCulled={false}>
+        {banks.map((bank,i)=><Cloud key={i} position={bank.p} bounds={bank.bounds} volume={bank.volume} color={bank.color} opacity={bank.opacity} seed={bank.seed} segments={small?10:15} growth={.08} speed={motion?.06:0} fade={6} concentrate="inside"/>)}
+      </Clouds>
+    </group>
+    <group ref={world} name="scattered-photo-world">
+      {layout.map((item,i)=>{const photo=galleryPhotos[i%galleryPhotos.length];return <group key={i} ref={g=>{cards.current[i]=g;}} position={[item.x,item.y,item.z]} name={`gallery-photo-${i}`}>
+        <mesh position={[0,0,-.025]}><planeGeometry args={[item.width+.035,item.height+.035]}/><meshBasicMaterial color="#756b69"/></mesh>
+        <mesh onPointerOver={e=>{if(!canPick(e,photo))return;e.stopPropagation();hovered.current=i;document.body.style.cursor='pointer';}} onPointerOut={()=>{hovered.current=-1;document.body.style.cursor='';}} onClick={e=>{if(!canPick(e,photo))return;e.stopPropagation();if(!moved.current)onSelect(photo);}}>
+          <planeGeometry args={[item.width,item.height]}/><meshBasicMaterial map={textures[i%textures.length]} toneMapped={false}/>
+        </mesh>
+        <mesh position={[0,0,.012]} raycast={()=>null} name="photo-condensation"><planeGeometry args={[item.width,item.height]}/><shaderMaterial uniforms={{time:{value:0},alpha:{value:1}}} vertexShader={skyVertex} fragmentShader={beadFragment} transparent depthWrite={false} toneMapped={false}/></mesh>
+      </group>;})}
+    </group>
+  </>;
+}

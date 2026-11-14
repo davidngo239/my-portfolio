@@ -1,55 +1,66 @@
-import React, { Component, Suspense, lazy, useEffect, useState } from 'react';
+import React, { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas } from '@react-three/fiber';
 import './style.css';
-const Scene = lazy(() => import('./Scene'));
+import AudioPlayer from './AudioPlayer';
+import Icon from './Icon';
+import ProfileView from './ProfileView';
+import HeroIntro from './HeroIntro';
+import { ProjectScreen,TimelineScreen,CredentialsScreen } from './JourneyScreens';
+import { SCREENS,screenNames,CREDENTIAL_SCREEN,CONTACT_SCREEN,TIMELINE_START,nextJourneyStop } from './journey';
+import useJourney from './useJourney';
+import ContactScreen from './ContactScreen';
+const Scene=lazy(()=>import('./Scene'));
 
-function Icon({ name, ...props }) {
-  const paths = { arrow: 'M5 19 19 5M5 5h14v14', file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6', code: 'm8 5-7 7 7 7m8-14 7 7-7 7m-3-17-2 20', orbit: 'M21 12a9 9 0 1 1-3-6.7M21 3v6h-6M8 12h8m-4-4v8', pause: 'M8 5v14M16 5v14', play: 'm8 4 12 8-12 8z', reset: 'M3 10a9 9 0 1 1 2 8M3 3v7h7' };
-  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><path d={paths[name]}/></svg>;
-}
 class SceneBoundary extends Component {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <div className="fallback" role="status">Your browser couldn't open the 3D workspace.<br/>You can still explore my CV and projects below.</div> : this.props.children; }
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  render(){return this.state.failed?<div className="fallback" role="status">The 3D scene is unavailable. All profile sections remain accessible from the menu.</div>:this.props.children;}
 }
 function App() {
-  const [motion, setMotion] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [explore, setExplore] = useState(false);
-  const [resetKey, setResetKey] = useState(0);
-  const [tab, setTab] = useState('Overview');
-  const [panel, setPanel] = useState(null);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const listener = e => setMotion(!e.matches);
-    query.addEventListener('change', listener);
-    return () => query.removeEventListener('change', listener);
-  }, []);
-  useEffect(() => { if (panel) document.querySelector('dialog')?.showModal(); }, [panel]);
-  const reset = () => { setResetKey(k => k + 1); setExplore(false); };
-  return <main className={explore ? 'workspace exploring' : 'workspace'}>
-    <a className="skip" href="#intro">Skip to introduction</a>
-    <div className="scene" aria-label="Interactive 3D purple developer studio with a character, blinking robot, plants and computer">
-      <SceneBoundary><Suspense fallback={<div className="loading"><span/>Building my little corner of the internet…</div>}><Canvas shadows dpr={[1, 1.5]} camera={{ fov: 40, near: 0.1, far: 50, position: [5.1, 3.6, 10.7] }} gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} fallback={<div className="fallback">3D needs WebGL. My CV and projects are still available below.</div>}><Scene motion={motion} explore={explore} resetKey={resetKey} tab={tab} setTab={setTab}/></Canvas></Suspense></SceneBoundary>
+  const workspace=useRef(),musicPlayer=useRef();
+  const [galleryQuery,setGalleryQuery]=useState(''),[photo,setPhoto]=useState(null);
+  const [credential,setCredential]=useState(null);
+  useEffect(()=>{if(photo)document.querySelector('.photo-lightbox')?.showModal();},[photo]);
+  useEffect(()=>{if(credential)document.querySelector('.credential-lightbox')?.showModal();},[credential]);
+  const [motion,setMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [ready,setReady]=useState(false),[portraitReady,setPortraitReady]=useState(false);
+  const [musicBackground,setMusicBackground]=useState(null);
+  const {progress,screen,memory,selectedProject,goTo}=useJourney(workspace,motion);
+  useEffect(()=>{
+    const query=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const listener=e=>setMotion(!e.matches);query.addEventListener('change',listener);
+    return()=>query.removeEventListener('change',listener);
+  },[]);
+  const cues={0:'SCROLL TO ABOUT',1:'SCROLL TO WORK',2:selectedProject<2?'NEXT WORK':'ENTER THE TIMELINE',[TIMELINE_START]:'CONTINUE THE STORY',[CREDENTIAL_SCREEN]:'LET’S CONNECT',[CONTACT_SCREEN]:'BACK TO STUDIO'};
+  return <main ref={workspace} className={`workspace journey-workspace ${ready?'scene-ready':''} ${screen===TIMELINE_START?'timeline-active':''} ${screen===2?`project-view work-${selectedProject}`:''} ${screen===1?'profile-view':''} ${screen===CREDENTIAL_SCREEN?'honor-view':''} ${screen===CONTACT_SCREEN?'connect-view':''} ${motion?'':'motion-paused'}`}>
+    <a className="skip" href="#intro" onClick={()=>goTo(0)}>Skip to introduction</a>
+    <div className="music-background" ref={setMusicBackground} aria-hidden="true"/>
+    <div className="scene" aria-label="3D portfolio, project exhibits, cloud photo timeline and credential gallery">
+      <SceneBoundary><Suspense fallback={<div className="loading"><span/>Opening the studio…</div>}><Canvas eventSource={workspace} eventPrefix="client" dpr={[1,1.5]} camera={{fov:40,near:.1,far:200,position:[0,.4,11.5]}} gl={{antialias:true,powerPreference:'high-performance'}} fallback={<div className="fallback">3D needs WebGL. Use the menu to read all sections.</div>}><Scene motion={motion} onReady={setReady} scroll={progress} galleryQuery={galleryQuery} onPhotoSelect={setPhoto} selectedProject={selectedProject} onCredentialSelect={setCredential}/></Canvas></Suspense></SceneBoundary>
     </div>
+    <div className="portrait-stage" aria-hidden={screen!==0}><div className="portrait-aura"/><span className="portrait-word" aria-hidden="true">CREATE.</span><img className={`portrait-sample ${portraitReady?'portrait-loaded':''}`} onLoad={()=>setPortraitReady(true)} onError={()=>setPortraitReady(true)} src="/images/portrait-studio.png" alt="Ảnh mẫu AI sẽ được thay bằng ảnh cá nhân" fetchPriority="high"/></div>
+    <div className="portrait-caption" aria-hidden={screen!==0}><span>Developer. Builder. Problem solver.</span><b>Anh Dev <span className="capital-word">Capital</span></b></div>
     <div className="shade"/>
+    <div className="right-atmosphere" aria-hidden="true"><div className="aurora aurora-violet"/><div className="aurora aurora-blue"/></div>
     <header>
-      <a href="#intro" className="brand" onClick={reset}><span className="brand-icon">&lt;/&gt;</span><span>anhdevcapital.com</span></a>
-      <nav aria-label="Main navigation"><button className={!panel ? 'active' : ''} onClick={() => { reset(); setTab('Overview'); }}>Home</button><button onClick={() => { setTab('About'); setPanel('About'); }}>About</button><button onClick={() => { setTab('Projects'); setPanel('Projects'); }}>Projects</button><button onClick={() => setPanel('AI Automation')}>AI Automation</button><a href="https://anhdevcapital.com/" target="_blank" rel="noreferrer">Blog <span>↗</span></a></nav>
-      <a className="cv-link" href="https://cv.anhdevcapital.com/" target="_blank" rel="noreferrer"><Icon name="file"/><span>cv.anhdevcapital.com</span><Icon name="arrow"/></a>
+      <a href="#intro" className="brand" onClick={()=>goTo(0)} aria-label="ADev Capital studio"><img className="brand-logo" src="/images/anhdevcapital-logo.png" alt="" width="48" height="48"/><span className="brand-wordmark">ADev <em>Capital</em><small>DEVELOPER · AI AUTOMATION</small></span></a>
+      <nav className="studio-dock" aria-label="Studio navigation">{[['Studio',0],['About',1],['Work',2],['Loved',TIMELINE_START],['Credentials',CREDENTIAL_SCREEN],['Connect',CONTACT_SCREEN]].map(([name,index])=>{const selected=screen===index;return <button key={name} className={selected?'active':''} aria-current={selected?'page':undefined} onClick={()=>goTo(index)}>{name}</button>;})}</nav>
+      <button className="cv-link" onClick={()=>goTo(1)}><span>About me</span></button>
     </header>
-    <div className="scene-label"><span className="status-dot"/><span>INSIDE MY WORKSPACE</span><span className="label-line"/><span>01 / PERSONAL SPACE</span></div>
-    <section className="intro" id="intro">
-      <div className="hello"><span>✳</span> Hey, I'm AnhDevCapital</div>
-      <h1>I build <span>AI Automation</span><br/>that gets real work done<span className="period">.</span></h1>
-      <p>Developer. AI Automation Builder. Product-minded.<br className="mobile-break"/> Turning curiosity into things that work.</p>
-      <div className="actions"><a className="primary" href="https://cv.anhdevcapital.com/" target="_blank" rel="noreferrer"><Icon name="file"/>View my CV<Icon name="arrow"/></a><button className="secondary" onClick={() => { setTab('Projects'); setPanel('Projects'); }}><Icon name="code"/>Explore projects<span>↗</span></button></div>
-    </section>
-    <aside className="scene-note"><span className="note-star">✦</span><span>A space to think.<br/><strong>A place to create.</strong></span></aside>
-    <footer><span className="footer-left"><span className="status-dot"/>{ready ? 'REAL-TIME 3D' : 'LOADING WORKSPACE'}<span className="footer-divider">/</span>BUILT WITH CURIOSITY</span><div className="scene-controls"><button className={explore ? 'control selected' : 'control'} onClick={() => setExplore(v => !v)} aria-pressed={explore}><Icon name="orbit"/>{explore ? 'Exit explore' : 'Explore in 3D'}</button><button className="control icon-control" onClick={() => setMotion(v => !v)} aria-label={motion ? 'Pause animations' : 'Resume animations'} title={motion ? 'Pause animations' : 'Resume animations'}><Icon name={motion ? 'pause' : 'play'}/></button><button className="control icon-control" onClick={reset} aria-label="Reset camera" title="Reset camera"><Icon name="reset"/></button></div><span className="footer-right">DESIGNED TO KEEP EXPLORING <span>↗</span></span></footer>
-    {explore && <div className="explore-hint" role="status">Drag to look around · Scroll to zoom</div>}
-    {panel && <dialog aria-labelledby="panel-title" onCancel={() => setPanel(null)} onClose={() => setPanel(null)} onClick={e => { if (e.target === e.currentTarget) setPanel(null); }}><button className="close" aria-label="Close panel" onClick={() => setPanel(null)} autoFocus>×</button><span className="eyebrow">ANHDEVCAPITAL / {panel.toUpperCase()}</span><h2 id="panel-title">{panel === 'About' ? 'The human behind the code.' : panel === 'Projects' ? 'Built with curiosity.' : 'Less repetition. More possibility.'}</h2><p>{panel === 'About' ? 'I’m AnhDevCapital — a developer and AI automation builder with a product mindset. This is my personal workspace: a place for ideas, experiments, and things that help get real work done.' : panel === 'Projects' ? 'AnhDevCapital is where I share simulation tools, reference charts, and knowledge from personal research and experiments.' : 'I’m interested in turning repetitive work into useful systems with AI. Explore my background and projects to learn more about what I build.'}</p><a className="primary" href={panel === 'About' ? 'https://cv.anhdevcapital.com/' : 'https://anhdevcapital.com/'} target="_blank" rel="noreferrer">{panel === 'About' ? 'Read my CV' : 'Visit AnhDevCapital'}<Icon name="arrow"/></a></dialog>}
+    <div className="journey-panel studio-panel" data-screen="0"><HeroIntro active={screen===0} motion={motion} onProfile={()=>goTo(1)} onProjects={()=>goTo(2)}/></div>
+    <div className="journey-panel" data-screen="1"><ProfileView active={screen===1}/></div>
+    <section className="journey-panel" data-screen="2" aria-label="Company project"><ProjectScreen selected={selectedProject}/></section>
+    <section className="journey-panel timeline-panel" data-screen={TIMELINE_START} aria-label="Personal photo timeline"><TimelineScreen memory={memory} onMemory={index=>goTo(TIMELINE_START+index)} query={galleryQuery} onQuery={setGalleryQuery}/></section>
+    <section className="journey-panel" data-screen={CREDENTIAL_SCREEN} aria-label="Certificates and education"><CredentialsScreen onSelect={setCredential}/></section>
+    <section className="journey-panel" data-screen={CONTACT_SCREEN} aria-label="Contact and social profiles"><ContactScreen/></section>
+    <footer inert={screen!==0}><span className="footer-left"><span className="status-dot"/>{ready?'Interactive workspace':'Loading workspace…'}</span></footer>
+    <button className="scroll-cue" onClick={()=>goTo(nextJourneyStop(screen,progress.current))}>{cues[screen]}<span className={screen===CONTACT_SCREEN?'scroll-icon reversed':'scroll-icon'}><Icon name="arrow-down" size={20}/></span></button>
+    <div className="view-pagination" aria-label="Portfolio chapters">{SCREENS.map((index,i)=><button key={index} className={screen===index?'active':''} onClick={()=>goTo(index)} aria-label={screenNames[index]} aria-current={screen===index?'step':undefined}>{String(i+1).padStart(2,'0')}</button>)}</div>
+    <div className="journey-progress" aria-hidden="true"/>
+    {photo&&<dialog className="photo-lightbox" aria-label={photo.title} onCancel={()=>setPhoto(null)} onClose={()=>setPhoto(null)} onClick={e=>{if(e.target===e.currentTarget)setPhoto(null);}}><button className="close" aria-label="Close photograph" onClick={()=>setPhoto(null)} autoFocus><Icon name="x" size={22}/></button><img src={photo.image} alt={photo.title}/><h3>{photo.title}</h3><p>{photo.caption||'Sample photograph · personal images to follow.'}</p></dialog>}
+    {credential&&<dialog className="credential-lightbox" aria-label={credential.title} onCancel={()=>setCredential(null)} onClose={()=>setCredential(null)} onClick={e=>{if(e.target===e.currentTarget)setCredential(null);}}><button className="close" aria-label="Close credential" onClick={()=>setCredential(null)} autoFocus><Icon name="x" size={22}/></button><img src={credential.image} alt={credential.title}/><div><span>{credential.sample?'DISPLAY PREVIEW · NOT AN ISSUED CERTIFICATE':'PERSONAL CREDENTIAL'}</span><h3>{credential.title}</h3>{credential.sample?<p>Display study. Original certificates will be added later.</p>:<p>{credential.issuer} {credential.year}</p>}</div></dialog>}
+    <AudioPlayer ref={musicPlayer} motion={motion} background={musicBackground}/>
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

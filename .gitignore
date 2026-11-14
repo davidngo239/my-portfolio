@@ -5,3 +5,6 @@ dist/
 tools/
 assets-source/*
 !assets-source/*.py
+public/audio/my-heart.mp3
+
+public/audio/*.mp3
