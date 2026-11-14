@@ -9,6 +9,7 @@ export default function ContactAtmosphere({ progress,motion }) {
     if(motion)time.current+=Math.min(delta,.05);
     const alpha=viewOpacity(transitionOffset(CONTACT_SCREEN,progress.current,progress.transition));
     root.current.visible=alpha>.001;
+    if(!root.current.visible)return;
     root.current.rotation.set(.35+(motion?pointer.y*.08:0),-.3+(motion?time.current*.025:0),-.25);
     root.current.traverse(o=>{if(o.material)o.material.opacity=alpha*(o.userData.node?.5:.12);});
   });

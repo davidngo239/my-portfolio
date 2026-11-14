@@ -16,6 +16,7 @@ export default function SpaceGallery({ images,motion,onSelect }) {
     return()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);};
   },[]);
   useFrame(({pointer},delta)=>{
+    if(!root.current.parent.parent.visible)return;
     offset.current+=(target.current-offset.current)*(motion?1-Math.exp(-Math.min(delta,.05)*7):1);
     root.current.rotation.y=motion?pointer.x*.045:0;
     cards.current.forEach((card,i)=>{

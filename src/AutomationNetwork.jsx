@@ -1,32 +1,43 @@
-import { useMemo,useRef } from 'react';
+import { useEffect,useMemo,useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
-import { AdditiveBlending } from 'three';
+import { AdditiveBlending,Object3D,Color } from 'three';
 import { automationGraph } from './work-network';
 
 export default function AutomationNetwork({ artwork,motion,onSelect }) {
-  const network=useRef(),core=useRef(),pulses=useRef([]),time=useRef(0);
+  const exhibit=useRef(),network=useRef(),core=useRef(),nodes=useRef(),pulses=useRef(),time=useRef(0);
+  const dummy=useMemo(()=>new Object3D(),[]);
   const graph=useMemo(()=>automationGraph(),[]);
   const connections=useMemo(()=>new Float32Array(graph.edges.flatMap(([a,b])=>[...graph.nodes[a],...graph.nodes[b]])),[graph]);
+  useEffect(()=>{
+    graph.nodes.forEach((position,i)=>{
+      dummy.position.set(...position);dummy.scale.setScalar(i%7===0?.07:.028);dummy.updateMatrix();
+      nodes.current.setMatrixAt(i,dummy.matrix);nodes.current.setColorAt(i,new Color(...(i%7===0?[.5,2,2.4]:[.16,.72,.69])));
+    });nodes.current.instanceMatrix.needsUpdate=true;nodes.current.instanceColor.needsUpdate=true;
+  },[graph,dummy]);
   const inspect=e=>{e.stopPropagation();onSelect({image:artwork.image.toDataURL(),title:'AI Automation',caption:'A personal project in development · concept visualization'});};
   useFrame(({pointer},delta)=>{
+    if(!exhibit.current.parent.parent.visible)return;
     if(motion)time.current+=Math.min(delta,.05);
     const t=time.current;
     network.current.rotation.y=motion?t*.08+pointer.x*.15:0;
     network.current.rotation.z=motion?Math.sin(t*.15)*.1:0;
     core.current.rotation.set(t*.1,t*.15,t*.08);
     core.current.scale.setScalar(motion?1+Math.sin(t*1.5)*.025:1);
-    pulses.current.forEach((pulse,i)=>{
+    dummy.scale.setScalar(1);
+    for(let i=0;i<18;i++){
       const [a,b]=graph.edges[(i*5)%graph.edges.length],f=(t*.19+i/18)%1;
       const start=graph.nodes[a],end=graph.nodes[b];
-      pulse.position.set(...start.map((v,j)=>v+(end[j]-v)*f));
-    });
+      dummy.position.set(start[0]+(end[0]-start[0])*f,start[1]+(end[1]-start[1])*f,start[2]+(end[2]-start[2])*f);
+      dummy.updateMatrix();pulses.current.setMatrixAt(i,dummy.matrix);
+    }
+    pulses.current.instanceMatrix.needsUpdate=true;
   });
-  return <group name="automation-network">
+  return <group ref={exhibit} name="automation-network">
     <group ref={network} name="automation-node-field">
       <lineSegments><bufferGeometry><bufferAttribute attach="attributes-position" args={[connections,3]}/></bufferGeometry><lineBasicMaterial color="#53d6dd" transparent opacity={.22} depthWrite={false} fog={false} blending={AdditiveBlending}/></lineSegments>
-      {graph.nodes.map((p,i)=><mesh key={i} position={p}><sphereGeometry args={[i%7===0?.07:.028,8,8]}/><meshBasicMaterial color={i%7===0?[.5,2,2.4]:'#71ddd9'} fog={false}/></mesh>)}
-      {Array.from({length:18},(_,i)=><mesh key={i} ref={g=>{pulses.current[i]=g;}}><sphereGeometry args={[.045,8,8]}/><meshBasicMaterial color={[.8,2.8,2.6]} fog={false}/></mesh>)}
+      <instancedMesh ref={nodes} args={[null,null,graph.nodes.length]} name="automation-nodes" frustumCulled={false}><sphereGeometry args={[1,8,8]}/><meshBasicMaterial color="white" toneMapped={false} fog={false}/></instancedMesh>
+      <instancedMesh ref={pulses} args={[null,null,18]} name="automation-data-pulses" frustumCulled={false}><sphereGeometry args={[.045,8,8]}/><meshBasicMaterial color={[.8,2.8,2.6]} toneMapped={false} fog={false}/></instancedMesh>
     </group>
     <group ref={core} name="automation-core" onClick={inspect} onPointerOver={()=>{document.body.style.cursor='pointer';}} onPointerOut={()=>{document.body.style.cursor='';}}>
       <mesh><icosahedronGeometry args={[.83,1]}/><meshStandardMaterial color="#073a43" emissive="#087d89" emissiveIntensity={.5} metalness={.8} roughness={.22} fog={false}/></mesh>

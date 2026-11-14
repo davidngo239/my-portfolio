@@ -8,17 +8,31 @@ import { TIMELINE_END,TIMELINE_START,viewOpacity,transitionOffset } from './jour
 
 const skyVertex=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
 const skyFragment=`varying vec2 vUv;uniform float viewOpacity;void main(){vec3 top=vec3(.48,.51,.57),bottom=vec3(.70,.54,.47);gl_FragColor=vec4(mix(bottom,top,vUv.y),viewOpacity);}`;
-const beadFragment=`varying vec2 vUv;uniform float time,alpha;
-float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec2 uv=vUv*vec2(8.,6.);vec2 cell=floor(uv);float seed=hash(cell);
-vec2 p=fract(uv)-vec2(.25+seed*.5,.3+fract(seed*13.)*.4);
-p.y+=sin(time*.35+seed*20.)*.025;
-if(seed>.83)p.y+=mod(time*.025+seed,.35);
-p*=vec2(1.,.85);float r=.028+seed*.05;float d=length(p)/r;
-float rim=exp(-pow((d-.88)*13.,2.));float spot=exp(-length((p/r)-vec2(-.28,.35))*14.);
-float lens=(1.-smoothstep(.2,.85,d))*.045;
-vec3 color=vec3(.82,.97,1.);float a=(rim*.25+spot*.8+lens)*alpha;
-gl_FragColor=vec4(color,a);}`;
+// Photo, thin border and condensation share one material/draw instead of three planes.
+function photoSurface(shader) {
+  const material=this;
+  const time=material.userData.dewTime||(material.userData.dewTime={value:0});
+  shader.uniforms.dewTime=time;
+  shader.fragmentShader=`uniform float dewTime;
+float dewHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float condensation(vec2 photoUv){
+ vec2 uv=photoUv*vec2(8.,6.),cell=floor(uv);float seed=dewHash(cell);
+ vec2 p=fract(uv)-vec2(.25+seed*.5,.3+fract(seed*13.)*.4);
+ p.y+=sin(dewTime*.35+seed*20.)*.025;
+ if(seed>.83)p.y+=mod(dewTime*.025+seed,.35);
+ p*=vec2(1.,.85);float d=length(p)/(.028+seed*.05);
+ return exp(-pow((d-.88)*13.,2.))*.25+exp(-length((p/(.028+seed*.05))-vec2(-.28,.35))*14.)*.8+(1.-smoothstep(.2,.85,d))*.045;
+}
+`+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+ vec2 photoUv=vMapUv;
+ vec4 sampledDiffuseColor=texture2D(map,photoUv);
+ diffuseColor*=sampledDiffuseColor;
+ float edge=min(min(photoUv.x,1.-photoUv.x),min(photoUv.y,1.-photoUv.y));
+ diffuseColor.rgb=mix(vec3(.18,.15,.15),diffuseColor.rgb,smoothstep(.003,.006,edge));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.97,1.),clamp(condensation(photoUv),0.,1.));
+#endif`);
+}
 const banks=[
   {p:[0,0,-24],bounds:[13,9,6],volume:24,color:'#aaa8b4',opacity:.52,seed:153},
   {p:[-10,5,-12],bounds:[7,4,5],volume:24,color:'#aaa9b6',opacity:.62,seed:11},
@@ -66,6 +80,7 @@ export default function TimelineGallery({ progress,motion,query,onSelect }) {
     const sectionOpacity=viewOpacity(transitionOffset(TIMELINE_START,progress.current,progress.transition));
     sky.current.uniforms.viewOpacity.value=sectionOpacity;
     cloudWorld.current.traverse(object=>{if(object.material)object.material.opacity=sectionOpacity;});
+    if(sectionOpacity<.001)return;
     world.current.position.x=MathUtils.lerp(world.current.position.x,pan.current.x+(motion?pointer.x*.25:0),blend);
     world.current.position.y=MathUtils.lerp(world.current.position.y,pan.current.y+(motion?pointer.y*.15:0),blend);
     world.current.position.z=-history*12;
@@ -74,11 +89,11 @@ export default function TimelineGallery({ progress,motion,query,onSelect }) {
       if(!group)return;
       const photo=galleryPhotos[i%galleryPhotos.length];
       const depth=layout[i].z+world.current.position.z;
-      const imageAspect=textures[i%textures.length].image.width/textures[i%textures.length].image.height;
-      group.children.forEach(mesh=>{mesh.scale.x=imageAspect/(layout[i].width/layout[i].height);});
       group.visible=depth<7.5&&depth>-125&&(!query||photo.title.toLowerCase().includes(query.toLowerCase()));
-      const arrival=Math.max(0,Math.min(1,(7.5-depth)/3));
-      group.children.forEach(mesh=>{if(mesh.material){mesh.material.transparent=true;mesh.material.opacity=arrival*sectionOpacity;if(mesh.material.uniforms?.time){mesh.material.uniforms.time.value=dewTime.current;mesh.material.uniforms.alpha.value=arrival*sectionOpacity;}}});
+      if(!group.visible)return;
+      const arrival=Math.max(0,Math.min(1,(7.5-depth)/3)),material=group.children[0].material;
+      material.opacity=arrival*sectionOpacity;
+      if(material.userData.dewTime)material.userData.dewTime.value=dewTime.current;
       const scale=hovered.current===i?1.1:1;
       group.scale.lerp({x:scale,y:scale,z:scale},blend);
     });
@@ -92,11 +107,9 @@ export default function TimelineGallery({ progress,motion,query,onSelect }) {
     </group>
     <group ref={world} name="scattered-photo-world">
       {layout.map((item,i)=>{const photo=galleryPhotos[i%galleryPhotos.length];return <group key={i} ref={g=>{cards.current[i]=g;}} position={[item.x,item.y,item.z]} name={`gallery-photo-${i}`}>
-        <mesh position={[0,0,-.025]}><planeGeometry args={[item.width+.035,item.height+.035]}/><meshBasicMaterial color="#756b69"/></mesh>
         <mesh onPointerOver={e=>{if(!canPick(e,photo))return;e.stopPropagation();hovered.current=i;document.body.style.cursor='pointer';}} onPointerOut={()=>{hovered.current=-1;document.body.style.cursor='';}} onClick={e=>{if(!canPick(e,photo))return;e.stopPropagation();if(!moved.current)onSelect(photo);}}>
-          <planeGeometry args={[item.width,item.height]}/><meshBasicMaterial map={textures[i%textures.length]} toneMapped={false}/>
+          <planeGeometry args={[item.height*textures[i%textures.length].image.width/textures[i%textures.length].image.height,item.height]}/><meshBasicMaterial map={textures[i%textures.length]} toneMapped={false} transparent depthWrite={false} onBeforeCompile={photoSurface}/>
         </mesh>
-        <mesh position={[0,0,.012]} raycast={()=>null} name="photo-condensation"><planeGeometry args={[item.width,item.height]}/><shaderMaterial uniforms={{time:{value:0},alpha:{value:1}}} vertexShader={skyVertex} fragmentShader={beadFragment} transparent depthWrite={false} toneMapped={false}/></mesh>
       </group>;})}
     </group>
   </>;

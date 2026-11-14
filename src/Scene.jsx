@@ -18,7 +18,7 @@ function Portal({ motion }) {
     return ((seed - Math.floor(seed)) - .5) * (i % 3 === 2 ? 8 : 18);
   })), []);
   useFrame((_, delta) => {
-    if (!motion) return;
+    if (!motion||!orbit.current.parent.parent.visible) return;
     time.current += Math.min(delta, .05);
     orbit.current.rotation.z = time.current * .08;
     orbit.current.rotation.y = Math.sin(time.current * .2) * .12;

@@ -29,6 +29,7 @@ export default function NightSky({ alpha,moonGroup,motion,frame }) {
     if(motion)time.current+=Math.min(delta,.05);
     const a=alpha.current;
     stars.current.visible=a>.001;haze.current.visible=a>.001;orbit.current.visible=a>.001;
+    if(a<.001)return;
     stars.current.material.opacity=a*.8;haze.current.material.uniforms.alpha.value=a;
     stars.current.rotation.z=motion?time.current*.0015:0;
     const t=time.current*.13;

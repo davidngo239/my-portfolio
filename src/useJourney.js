@@ -6,7 +6,7 @@ export default function useJourney(workspace, motion) {
   const [screen,setScreen]=useState(0),[memory,setMemory]=useState(0),[selectedProject,setSelectedProject]=useState(0);
   useEffect(()=>{
     const root=workspace.current,panels=[...root.querySelectorAll('[data-screen]')];
-    let frame,lastScreen=0,lastMemory=0,lastProject=0,touchY=null,touchScroller=null,touchScrollTop=0;
+    let frame,renderedValue,renderedScreen,lastScreen=0,lastMemory=0,lastProject=0,touchY=null,touchScroller=null,touchScrollTop=0;
     let tween={from:progress.current,to:progress.current,start:performance.now(),fromScreen:currentScreen(progress.current),toScreen:currentScreen(progress.current)};
     const gesture={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false};
     const isTransport=element=>element instanceof Element&&element.closest('input,textarea,select, .music-player, .music-playlist, dialog');
@@ -42,16 +42,20 @@ export default function useJourney(workspace, motion) {
       const value=progress.current;
       progress.transition={from:tween.fromScreen,to:tween.toScreen,blend,direction:Math.sign(tween.to-tween.from)||1};
       const next=blend<.5?tween.fromScreen:tween.toScreen,nextMemory=timelineIndex(value);
-      root.style.setProperty('--journey',Math.min(value,1));root.style.setProperty('--journey-progress',value/JOURNEY_LAST);root.style.setProperty('--portrait-presence',Math.max(0,Math.min(1,2-value)));
-      panels.forEach(panel=>{
-        const offset=transitionOffset(Number(panel.dataset.screen),value,progress.transition),distance=Math.abs(offset);
-        panel.style.opacity=String(viewOpacity(offset));
-        panel.style.transform=motion?`translate3d(0,${offset*100}svh,${-distance*60}px)`:'none';
-        panel.style.visibility=viewOpacity(offset)>.001?'visible':'hidden';
-        panel.inert=Number(panel.dataset.screen)!==next;
-        panel.setAttribute('aria-hidden',String(Number(panel.dataset.screen)!==next));
-        panel.style.pointerEvents=Number(panel.dataset.screen)===next?'auto':'none';
-      });
+      // Settled views do not need their DOM attributes rewritten on every animation frame.
+      if(value!==renderedValue||next!==renderedScreen){
+        root.style.setProperty('--journey',Math.min(value,1));root.style.setProperty('--journey-progress',value/JOURNEY_LAST);root.style.setProperty('--portrait-presence',Math.max(0,Math.min(1,2-value)));
+        panels.forEach(panel=>{
+          const offset=transitionOffset(Number(panel.dataset.screen),value,progress.transition),distance=Math.abs(offset);
+          panel.style.opacity=String(viewOpacity(offset));
+          panel.style.transform=motion?`translate3d(0,${offset*100}svh,${-distance*60}px)`:'none';
+          panel.style.visibility=viewOpacity(offset)>.001?'visible':'hidden';
+          panel.inert=Number(panel.dataset.screen)!==next;
+          panel.setAttribute('aria-hidden',String(Number(panel.dataset.screen)!==next));
+          panel.style.pointerEvents=Number(panel.dataset.screen)===next?'auto':'none';
+        });
+        renderedValue=value;renderedScreen=next;
+      }
       if(next!==lastScreen){lastScreen=next;setScreen(next);if(document.activeElement?.closest('[inert]'))document.activeElement.blur();}
       const nextProject=projectIndex(value);
       if(nextProject!==lastProject){lastProject=nextProject;setSelectedProject(nextProject);}

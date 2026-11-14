@@ -4,14 +4,15 @@ import { Environment,Lightformer,Text } from '@react-three/drei';
 import { Photograph } from './WorkImage';
 
 export default function CapitalSculpture({ logo,artwork,motion,onSelect }) {
-  const sculpture=useRef(),orbit=useRef(),time=useRef(0);
+  const exhibit=useRef(),sculpture=useRef(),orbit=useRef(),time=useRef(0);
   useFrame(({pointer},delta)=>{
+    if(!exhibit.current.parent.parent.visible)return;
     if(motion)time.current+=Math.min(delta,.05);
     sculpture.current.rotation.y=motion?Math.sin(time.current*.2)*.16+pointer.x*.15:0;
     sculpture.current.position.y=motion?Math.sin(time.current*.45)*.08:0;
     orbit.current.rotation.z=motion?time.current*.06:0;
   });
-  return <group name="capital-sculpture">
+  return <group ref={exhibit} name="capital-sculpture">
     <Environment resolution={64} frames={1}>
       <Lightformer intensity={4} position={[0,5,3]} scale={[8,3,1]}/>
       <Lightformer intensity={3} color="#ffc47c" position={[-5,0,2]} rotation={[0,Math.PI/2,0]} scale={[5,8,1]}/>

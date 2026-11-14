@@ -18,7 +18,7 @@ function Certificate({ item,index,onSelect }) {
 }
 export default function ChapterScenes({ progress,motion,galleryQuery,onPhotoSelect,selectedProject,onCredentialSelect }) {
   const {size,viewport,camera}=useThree(),small=size.width<760;
-  const roots=useRef({}),project=useRef(),certs=useRef();
+  const opacityCache=useRef({}),roots=useRef({}),project=useRef(),certs=useRef();
   const textures=useTexture(['/images/journey/spacet.png','/images/anhdevcapital-logo.png','/images/journey/spacet-interior.webp','/images/journey/spacet-detail-01.webp','/images/journey/spacet-detail-02.webp','/images/journey/spacet-detail-03.webp']);
   const personalArtwork=useMemo(()=>[artwork(textures[1].image,false),artwork(textures[1].image,true)],[textures[1]]);
   useEffect(()=>()=>personalArtwork.forEach(texture=>texture.dispose()),[personalArtwork]);
@@ -29,13 +29,14 @@ export default function ChapterScenes({ progress,motion,galleryQuery,onPhotoSele
   const artTop=small?(size.height<780?250:285):size.height*.20;
   const artHeight=artWidth/aspect;
   const artPosition=[small?0:viewport.width*.16,(.5-(artTop+artHeight/2)/size.height)*viewport.height,0];
+  useEffect(()=>{delete opacityCache.current[2];},[selectedProject,size.width,size.height]);
   useFrame(({pointer},delta)=>{
     const p=progress.current;
     [2,TIMELINE_START,CREDENTIAL_SCREEN].forEach(index=>{
       const g=roots.current[index];if(!g)return;
       const offset=transitionOffset(index,p,progress.transition),opacity=viewOpacity(offset);
       g.visible=opacity>.001;
-      if(index!==TIMELINE_START)g.traverse(object=>{
+      if(index!==TIMELINE_START&&opacityCache.current[index]!==opacity)g.traverse(object=>{
         const materials=Array.isArray(object.material)?object.material:object.material?[object.material]:[];
         materials.forEach(material=>{
           if(material.userData.managedOpacity)return;
@@ -43,6 +44,7 @@ export default function ChapterScenes({ progress,motion,galleryQuery,onPhotoSele
           material.opacity=material.userData.viewBaseOpacity*opacity;material.depthWrite=opacity>.99;
         });
       });
+      opacityCache.current[index]=opacity;
       g.position.y=offset*3;g.rotation.x=0;
     });
     if(project.current)project.current.quaternion.copy(camera.quaternion);
