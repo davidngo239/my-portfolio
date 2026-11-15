@@ -8,3 +8,5 @@ assets-source/*
 public/audio/my-heart.mp3
 
 public/audio/*.mp3
+
+.cv-inspection/

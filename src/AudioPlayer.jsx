@@ -103,7 +103,7 @@ export default function AudioPlayer({ motion, background, ref }) {
     </aside>}
     <div className={`music-player ${playing?'is-playing':''}`}>
       <button className="music-step" onClick={()=>selectTrack(nextTrack(track,-1))} aria-label="Previous track" title="Previous track"><Icon name="skip-back" size={17}/></button>
-      <button className="music-toggle" disabled={!ready} onClick={toggle} aria-label={blocked?'Enable music sound':playing?'Pause music':'Play music'} title={blocked?'Click to enable sound — autoplay was blocked by the browser':playing?'Pause music':'Play music'}><Icon name={blocked?'volume-2':playing?'pause':'play'} size={17}/></button>
+      <button className="music-toggle" disabled={!ready} onClick={toggle} aria-label={blocked?'Enable music sound':playing?'Pause music':'Play music'} title={blocked?'Click to enable sound - autoplay was blocked by the browser':playing?'Pause music':'Play music'}><Icon name={blocked?'volume-2':playing?'pause':'play'} size={17}/></button>
       <button className="music-step" onClick={()=>selectTrack(nextTrack(track,1))} aria-label="Next track" title="Next track"><Icon name="skip-forward" size={17}/></button>
       <label className="music-volume"><Icon name={volume===0?'volume-x':'volume-2'} size={16}/><input aria-label="Music volume" type="range" min="0" max="100" value={volume} disabled={!ready} onChange={e=>setVolume(Number(e.target.value))}/></label>
       <button className="view-player" onClick={()=>setShowPlaylist(v=>!v)} aria-label="Open playlist" aria-expanded={showPlaylist} aria-controls="music-playlist" title={current.title}><Icon name="list-music" size={18}/></button>

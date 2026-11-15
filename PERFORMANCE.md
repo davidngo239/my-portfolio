@@ -1,4 +1,4 @@
-# Portfolio performance pass — 2026-11-14
+# Portfolio performance pass - 2026-11-14
 
 Baseline commit: `69356c2`. Warm development page in Chrome DevTools, visible tab, 1440 × 900 CSS pixels, device-pixel ratio 1. Each view settled for at least 1.1 seconds before a 2.5-second sample. All renderers used `gl.info.autoReset = false` during sampling so postprocessing passes and the separate title canvas were counted, then restored their original per-frame reset behavior.
 

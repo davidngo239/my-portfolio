@@ -1,3 +1,4 @@
+import { isCompactViewport } from './mobile-layout';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Grid } from '@react-three/drei';
@@ -25,7 +26,7 @@ function Portal({ motion }) {
     dust.current.rotation.y = time.current * .018;
   });
   return <>
-    <group position={size.width < 760 ? [0, 1, -1] : [-2.65, .3, -1]} scale={size.width < 760 ? .7 : 1} rotation={[0, .15, -.1]}>
+    <group position={isCompactViewport(size.width,size.height) ? [0, 1, -1] : [-2.65, .3, -1]} scale={isCompactViewport(size.width,size.height) ? .7 : 1} rotation={[0, .15, -.1]}>
       <mesh><torusGeometry args={[2.8, .025, 12, 160]}/><meshBasicMaterial color={[1.5, .15, 3]}/></mesh>
       <mesh rotation={[0, 0, .3]}><torusGeometry args={[3.04, .008, 8, 160, 4.6]}/><meshBasicMaterial color="#635092"/></mesh>
       <group ref={orbit} name="studio-orbit">
@@ -55,7 +56,7 @@ function Camera({ motion, scroll }) {
   });
   return null;
 }
-export default function Scene({ motion, onReady, scroll,galleryQuery,onPhotoSelect,selectedProject,onCredentialSelect }) {
+export default function Scene({ motion, onReady, scroll,galleryQuery,onPhotoSelect,selectedProject,onCredentialSelect,credentialPosition,onCredentialPosition }) {
   const stage = useRef(),floor=useRef(),vignette=useRef();
   const {scene}=useThree();
   const darkFog=useMemo(()=>new Color('#070710'),[]),lightFog=useMemo(()=>new Color('#d6e5e1'),[]);
@@ -82,7 +83,7 @@ export default function Scene({ motion, onReady, scroll,galleryQuery,onPhotoSele
     <pointLight position={[3, 0, 2]} intensity={25} color="#63cfff"/>
     <group ref={stage} name="scroll-stage"><Portal motion={motion}/></group>
     <Grid ref={floor} position={[0, -3.4, 0]} args={[30, 30]} cellSize={.7} cellThickness={.5} cellColor="#20203a" sectionSize={3.5} sectionColor="#5b3e7d" sectionThickness={.8} fadeDistance={22} fadeStrength={1.5} infiniteGrid/>
-    <ChapterScenes progress={scroll} motion={motion} galleryQuery={galleryQuery} onPhotoSelect={onPhotoSelect} selectedProject={selectedProject} onCredentialSelect={onCredentialSelect}/>
+    <ChapterScenes progress={scroll} motion={motion} galleryQuery={galleryQuery} onPhotoSelect={onPhotoSelect} selectedProject={selectedProject} onCredentialSelect={onCredentialSelect} credentialPosition={credentialPosition} onCredentialPosition={onCredentialPosition}/>
     <Camera motion={motion} scroll={scroll}/>
     <EffectComposer multisampling={2}><Bloom luminanceThreshold={1.15} intensity={.9} mipmapBlur/><Vignette ref={vignette} offset={.25} darkness={.5}/></EffectComposer>
   </>;

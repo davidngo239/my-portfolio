@@ -1,8 +1,7 @@
 # Character asset review
 
 Superseded: the user subsequently chose a standing photo placeholder instead of
-a 3D character. The app now uses `public/images/portrait-sample.png`, an AI-generated
-transparent cutout. The notes below preserve the earlier asset investigation.
+a 3D character. The app now uses the owner-supplied `public/images/anh-dev-capital-portrait.png`. The notes below preserve the earlier asset investigation.
 
 Reference supplied on 2026-11-13; local copy: `assets-source/reference.png`
 (ignored by Git). The reference is a visual target, not an asset to use as a background.
@@ -23,7 +22,7 @@ Reference supplied on 2026-11-13; local copy: `assets-source/reference.png`
 
 ## Evaluated candidates
 
-### Snow v3 — not selected
+### Snow v3 - not selected
 
 Source: https://studio.blender.org/characters/snow/v3/
 
@@ -54,7 +53,7 @@ Reproduce locally from the repository root in PowerShell:
 & ./tools/blender-4.5.3-windows-x64/blender.exe -b assets-source/snow/snow_v03.blend --python assets-source/preview_snow.py
 ```
 
-### Stylized Customizable Avatar — not selected
+### Stylized Customizable Avatar - not selected
 
 https://www.cgtrader.com/free-3d-models/character/man/stylized-customizable-avatar-male-free
 
@@ -63,7 +62,7 @@ in the free version. The listing's preview was inspected; its relatively simple
 face and crew cut do not meet the reference's hair/face quality. Source files,
 download access, and web redistribution terms have not been verified.
 
-### PixoToon stylized male — paid version excluded
+### PixoToon stylized male - paid version excluded
 
 https://www.fab.com/listings/7ade4448-893b-4f0a-a5ec-84b8c463756a
 

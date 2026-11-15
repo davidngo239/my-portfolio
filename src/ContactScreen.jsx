@@ -1,14 +1,26 @@
-import { useRef,useState } from 'react';
-import { contactEmail,socialLinks,sendContact } from './contact';
+import { useEffect,useRef,useState } from 'react';
+import { contactEmail,contactPhone,socialLinks,sendContact } from './contact';
 
 export default function ContactScreen() {
   const [status,setStatus]=useState(''),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),sending=useRef(false);
+  useEffect(()=>{
+    let frame;
+    const reveal=()=>{
+      const field=document.activeElement;
+      if(!matchMedia('(pointer:coarse)').matches||!field?.matches('.connect-form input,.connect-form textarea'))return;
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>field.scrollIntoView({block:'center',inline:'nearest'}));
+    };
+    document.addEventListener('focusin',reveal);
+    window.visualViewport?.addEventListener('resize',reveal);
+    return()=>{cancelAnimationFrame(frame);document.removeEventListener('focusin',reveal);window.visualViewport?.removeEventListener('resize',reveal);};
+  },[]);
   const submit=async e=>{
     e.preventDefault();if(sending.current)return;
     const form=e.currentTarget,fields=Object.fromEntries(new FormData(form));
     sending.current=true;setBusy(true);setSent(false);setStatus('Sending your message…');
     try{
-      await sendContact(fields);setSent(true);setStatus('Message sent. Thank you — I’ll get back to you soon.');form.reset();
+      await sendContact(fields);setSent(true);setStatus('Message sent. Thank you - I’ll get back to you soon.');form.reset();
     }catch(error){
       setStatus(error.name==='TimeoutError'?'The request timed out. Delivery could not be confirmed; check before sending again.':error instanceof TypeError?'Connection interrupted. Delivery could not be confirmed. You can email me directly.':error.message);
     }finally{sending.current=false;setBusy(false);}
@@ -23,7 +35,8 @@ export default function ContactScreen() {
       <h2>Good things <br/>start with <br/><em>a conversation.</em></h2>
       <p>Have an idea, a project, or just something to share?<br/>I’d love to hear from you.</p>
       <div className="connect-email"><a href={`mailto:${contactEmail}`}>{contactEmail}</a><button type="button" onClick={copy} aria-label="Copy email address">Copy</button></div>
-      <span className="connect-location">HO CHI MINH CITY, VIETNAM · UTC+7</span>
+      <span className="connect-location">GO VAP, HO CHI MINH CITY, VIETNAM · UTC+7</span>
+      <a className="connect-phone" href={`tel:${contactPhone}`}>{contactPhone}</a>
       <div className="connect-socials" aria-label="Social profiles">{socialLinks.map((social,i)=><a key={social.name} href={social.url} target="_blank" rel="noreferrer"><span className="connect-social-number">0{i+1}</span><b>{social.name}</b><small>{social.handle}</small></a>)}</div>
     </div>
     <form className="connect-form" onSubmit={submit} onChange={()=>{if(!sending.current){setSent(false);setStatus('');}}} aria-busy={busy}>
@@ -33,7 +46,7 @@ export default function ContactScreen() {
       <label htmlFor="contact-phone">Phone number <small>(optional)</small><input id="contact-phone" name="phone" type="tel" autoComplete="tel" placeholder="How else can I reach you?" maxLength={40}/></label>
       <label htmlFor="contact-subject">What’s on your mind?<input id="contact-subject" name="subject" placeholder="A project, an idea, a hello…" maxLength={160}/></label>
       <label htmlFor="contact-message">Your message<textarea id="contact-message" name="message" placeholder="Tell me a little about it." maxLength={1800} rows={4} required/></label>
-      <div className="connect-submit"><button type="submit" disabled={busy}>{busy?'Sending…':'Send message'}</button><span>Your note goes straight to my inbox.<br/>Delivered with EmailJS.</span></div>
+      <div className="connect-submit"><button type="submit" disabled={busy}>{busy?'Sending…':'Send message'}</button><span>Your note goes straight to my inbox.</span></div>
       </fieldset>
       <p className={`connect-status ${sent?'sent':''}`} role="status" aria-live="polite">{status}</p>
     </form>

@@ -1,3 +1,4 @@
+import { isCompactViewport } from './mobile-layout';
 import { useEffect,useMemo,useRef } from 'react';
 import { useFrame,useThree } from '@react-three/fiber';
 import { Cloud,Clouds,useTexture } from '@react-three/drei';
@@ -44,7 +45,7 @@ const banks=[
   {p:[2,-20,-62],bounds:[18,11,10],volume:28,color:'#dfb9ad',opacity:.65,seed:121},
 ];
 export default function TimelineGallery({ progress,motion,query,onSelect }) {
-  const {size}=useThree(),small=size.width<760;
+  const {size}=useThree(),small=isCompactViewport(size.width,size.height);
   const textures=useTexture(galleryPhotos.map(p=>p.image));
   const layout=useMemo(()=>galleryLayout(size.width/size.height),[size.width,size.height]);
   const cards=useRef([]),world=useRef(),cloudWorld=useRef(),sky=useRef(),hovered=useRef(-1),dewTime=useRef(0);

@@ -1,7 +1,8 @@
-import React, { Component, Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Canvas } from '@react-three/fiber';
+import { Canvas,events } from '@react-three/fiber';
 import './style.css';
+import './mobile.css';
 import AudioPlayer from './AudioPlayer';
 import Icon from './Icon';
 import ProfileView from './ProfileView';
@@ -10,6 +11,10 @@ import { ProjectScreen,TimelineScreen,CredentialsScreen } from './JourneyScreens
 import { SCREENS,screenNames,CREDENTIAL_SCREEN,CONTACT_SCREEN,TIMELINE_START,nextJourneyStop } from './journey';
 import useJourney from './useJourney';
 import ContactScreen from './ContactScreen';
+import CredentialDocument from './CredentialDocument';
+import { credentialTarget } from './credential-carousel';
+import { credentialExhibits } from './credential-art';
+import { filterSceneHits,sceneUiSelector } from './scene-interaction';
 const Scene=lazy(()=>import('./Scene'));
 
 class SceneBoundary extends Component {
@@ -21,12 +26,28 @@ function App() {
   const workspace=useRef(),musicPlayer=useRef();
   const [galleryQuery,setGalleryQuery]=useState(''),[photo,setPhoto]=useState(null);
   const [credential,setCredential]=useState(null);
+  const [credentialPosition,setCredentialPosition]=useState(0);
   useEffect(()=>{if(photo)document.querySelector('.photo-lightbox')?.showModal();},[photo]);
   useEffect(()=>{if(credential)document.querySelector('.credential-lightbox')?.showModal();},[credential]);
   const [motion,setMotion]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [ready,setReady]=useState(false),[portraitReady,setPortraitReady]=useState(false);
   const [musicBackground,setMusicBackground]=useState(null);
-  const {progress,screen,memory,selectedProject,goTo}=useJourney(workspace,motion);
+  const closeDialogs=useCallback(()=>{
+    document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+    setPhoto(null);setCredential(null);document.body.style.cursor='';
+  },[]);
+  const {progress,screen,memory,selectedProject,goTo}=useJourney(workspace,motion,closeDialogs);
+  const sceneEvents=useMemo(()=>state=>{
+    const manager=events(state);
+    return {...manager,
+      filter:hits=>filterSceneHits(hits,progress),
+      compute:(event,state,previous)=>{
+        manager.compute(event,state,previous);
+        if(event.target instanceof Element&&event.target.closest(sceneUiSelector))state.raycaster.camera=null;
+      },
+    };
+  },[progress]);
+  useEffect(closeDialogs,[screen,selectedProject,closeDialogs]);
   useEffect(()=>{
     const query=window.matchMedia('(prefers-reduced-motion: reduce)');
     const listener=e=>setMotion(!e.matches);query.addEventListener('change',listener);
@@ -37,29 +58,29 @@ function App() {
     <a className="skip" href="#intro" onClick={()=>goTo(0)}>Skip to introduction</a>
     <div className="music-background" ref={setMusicBackground} aria-hidden="true"/>
     <div className="scene" aria-label="3D portfolio, project exhibits, cloud photo timeline and credential gallery">
-      <SceneBoundary><Suspense fallback={<div className="loading"><span/>Opening the studio…</div>}><Canvas eventSource={workspace} eventPrefix="client" dpr={[1,1.5]} camera={{fov:40,near:.1,far:200,position:[0,.4,11.5]}} gl={{antialias:true,powerPreference:'high-performance'}} fallback={<div className="fallback">3D needs WebGL. Use the menu to read all sections.</div>}><Scene motion={motion} onReady={setReady} scroll={progress} galleryQuery={galleryQuery} onPhotoSelect={setPhoto} selectedProject={selectedProject} onCredentialSelect={setCredential}/></Canvas></Suspense></SceneBoundary>
+      <SceneBoundary><Suspense fallback={<div className="loading"><span/>Opening the studio…</div>}><Canvas events={sceneEvents} eventSource={workspace} eventPrefix="client" dpr={[1,1.5]} camera={{fov:40,near:.1,far:200,position:[0,.4,11.5]}} gl={{antialias:true,powerPreference:'high-performance'}} fallback={<div className="fallback">3D needs WebGL. Use the menu to read all sections.</div>}><Scene motion={motion} onReady={setReady} scroll={progress} galleryQuery={galleryQuery} onPhotoSelect={setPhoto} selectedProject={selectedProject} onCredentialSelect={setCredential} credentialPosition={credentialPosition} onCredentialPosition={setCredentialPosition}/></Canvas></Suspense></SceneBoundary>
     </div>
-    <div className="portrait-stage" aria-hidden={screen!==0}><div className="portrait-aura"/><span className="portrait-word" aria-hidden="true">CREATE.</span><img className={`portrait-sample ${portraitReady?'portrait-loaded':''}`} onLoad={()=>setPortraitReady(true)} onError={()=>setPortraitReady(true)} src="/images/portrait-studio.png" alt="Ảnh mẫu AI sẽ được thay bằng ảnh cá nhân" fetchPriority="high"/></div>
+    <div className="portrait-stage" aria-hidden={screen!==0}><div className="portrait-aura"/><span className="portrait-word" aria-hidden="true">CREATE.</span><img className={`portrait-sample ${portraitReady?'portrait-loaded':''}`} onLoad={()=>setPortraitReady(true)} onError={()=>setPortraitReady(true)} src="/images/anh-dev-capital-portrait.png" alt="Portrait of Anh Dev Capital" fetchPriority="high"/></div>
     <div className="portrait-caption" aria-hidden={screen!==0}><span>Developer. Builder. Problem solver.</span><b>Anh Dev <span className="capital-word">Capital</span></b></div>
     <div className="shade"/>
     <div className="right-atmosphere" aria-hidden="true"><div className="aurora aurora-violet"/><div className="aurora aurora-blue"/></div>
     <header>
       <a href="#intro" className="brand" onClick={()=>goTo(0)} aria-label="ADev Capital studio"><img className="brand-logo" src="/images/anhdevcapital-logo.png" alt="" width="48" height="48"/><span className="brand-wordmark">ADev <em>Capital</em><small>DEVELOPER · AI AUTOMATION</small></span></a>
-      <nav className="studio-dock" aria-label="Studio navigation">{[['Studio',0],['About',1],['Work',2],['Loved',TIMELINE_START],['Credentials',CREDENTIAL_SCREEN],['Connect',CONTACT_SCREEN]].map(([name,index])=>{const selected=screen===index;return <button key={name} className={selected?'active':''} aria-current={selected?'page':undefined} onClick={()=>goTo(index)}>{name}</button>;})}</nav>
+      <nav className="studio-dock" aria-label="Studio navigation">{[['Studio',0],['About',1],['Work',2],['Loved',TIMELINE_START],['Milestones',CREDENTIAL_SCREEN],['Connect',CONTACT_SCREEN]].map(([name,index])=>{const selected=screen===index;return <button key={name} className={selected?'active':''} aria-current={selected?'page':undefined} onClick={()=>goTo(index)}>{name}</button>;})}</nav>
       <button className="cv-link" onClick={()=>goTo(1)}><span>About me</span></button>
     </header>
     <div className="journey-panel studio-panel" data-screen="0"><HeroIntro active={screen===0} motion={motion} onProfile={()=>goTo(1)} onProjects={()=>goTo(2)}/></div>
     <div className="journey-panel" data-screen="1"><ProfileView active={screen===1}/></div>
     <section className="journey-panel" data-screen="2" aria-label="Company project"><ProjectScreen selected={selectedProject}/></section>
     <section className="journey-panel timeline-panel" data-screen={TIMELINE_START} aria-label="Personal photo timeline"><TimelineScreen memory={memory} onMemory={index=>goTo(TIMELINE_START+index)} query={galleryQuery} onQuery={setGalleryQuery}/></section>
-    <section className="journey-panel" data-screen={CREDENTIAL_SCREEN} aria-label="Certificates and education"><CredentialsScreen onSelect={setCredential}/></section>
+    <section className="journey-panel" data-screen={CREDENTIAL_SCREEN} aria-label="Certificates and education"><CredentialsScreen position={credentialPosition} onSelectIndex={index=>setCredentialPosition(value=>credentialTarget(value,index,credentialExhibits.length))}/></section>
     <section className="journey-panel" data-screen={CONTACT_SCREEN} aria-label="Contact and social profiles"><ContactScreen/></section>
     <footer inert={screen!==0}><span className="footer-left"><span className="status-dot"/>{ready?'Interactive workspace':'Loading workspace…'}</span></footer>
     <button className="scroll-cue" onClick={()=>goTo(nextJourneyStop(screen,progress.current))}>{cues[screen]}<span className={screen===CONTACT_SCREEN?'scroll-icon reversed':'scroll-icon'}><Icon name="arrow-down" size={20}/></span></button>
     <div className="view-pagination" aria-label="Portfolio chapters">{SCREENS.map((index,i)=><button key={index} className={screen===index?'active':''} onClick={()=>goTo(index)} aria-label={screenNames[index]} aria-current={screen===index?'step':undefined}>{String(i+1).padStart(2,'0')}</button>)}</div>
     <div className="journey-progress" aria-hidden="true"/>
     {photo&&<dialog className="photo-lightbox" aria-label={photo.title} onCancel={()=>setPhoto(null)} onClose={()=>setPhoto(null)} onClick={e=>{if(e.target===e.currentTarget)setPhoto(null);}}><button className="close" aria-label="Close photograph" onClick={()=>setPhoto(null)} autoFocus><Icon name="x" size={22}/></button><img src={photo.image} alt={photo.title}/><h3>{photo.title}</h3><p>{photo.caption||'Sample photograph · personal images to follow.'}</p></dialog>}
-    {credential&&<dialog className="credential-lightbox" aria-label={credential.title} onCancel={()=>setCredential(null)} onClose={()=>setCredential(null)} onClick={e=>{if(e.target===e.currentTarget)setCredential(null);}}><button className="close" aria-label="Close credential" onClick={()=>setCredential(null)} autoFocus><Icon name="x" size={22}/></button><img src={credential.image} alt={credential.title}/><div><span>{credential.sample?'DISPLAY PREVIEW · NOT AN ISSUED CERTIFICATE':'PERSONAL CREDENTIAL'}</span><h3>{credential.title}</h3>{credential.sample?<p>Display study. Original certificates will be added later.</p>:<p>{credential.issuer} {credential.year}</p>}</div></dialog>}
+    {credential&&<dialog className="credential-lightbox" aria-label={credential.title} onCancel={()=>setCredential(null)} onClose={()=>setCredential(null)} onClick={e=>{if(e.target===e.currentTarget)setCredential(null);}}><button className="close" aria-label="Close credential" onClick={()=>setCredential(null)} autoFocus><Icon name="x" size={22}/></button><CredentialDocument key={credential.image} item={credential}/><div><span>{credential.type.toUpperCase()}</span><h3>{credential.title}</h3><p>{credential.issuer}<br/>{credential.year}{credential.note&&<><br/>{credential.note}</>}</p><a className="credential-original" href={credential.image} target="_blank" rel="noreferrer">View original photograph</a></div></dialog>}
     <AudioPlayer ref={musicPlayer} motion={motion} background={musicBackground}/>
   </main>;
 }

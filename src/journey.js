@@ -7,7 +7,7 @@ export const CREDENTIAL_SCREEN = TIMELINE_END + 1;
 export const CONTACT_SCREEN=CREDENTIAL_SCREEN+1;
 export const JOURNEY_LAST = CONTACT_SCREEN;
 export const SCREENS = [0, 1, 2, TIMELINE_START, CREDENTIAL_SCREEN,CONTACT_SCREEN];
-export const screenNames = {0:'Studio',1:'About',2:'Work',[TIMELINE_START]:'Loved · Photo timeline',[CREDENTIAL_SCREEN]:'Credentials',[CONTACT_SCREEN]:'Connect'};
+export const screenNames = {0:'Studio',1:'About',2:'Work',[TIMELINE_START]:'Loved · Photo timeline',[CREDENTIAL_SCREEN]:'Milestones',[CONTACT_SCREEN]:'Connect'};
 export const clampJourney = value => Math.max(0,Math.min(JOURNEY_LAST,value));
 export function panelOffset(screen, progress) {
   if(screen===WORK_START)return progress<WORK_START?WORK_START-progress:progress>WORK_END?WORK_END-progress:0;
@@ -45,4 +45,16 @@ export function viewOpacity(offset) {
 export function nextJourneyStop(screen, progress) {
   if(screen===CONTACT_SCREEN)return 0;
   return screen===WORK_START?Math.min(TIMELINE_START,Math.round(progress)+1):screen===TIMELINE_START?Math.min(CREDENTIAL_SCREEN,Math.round(progress)+1):screen+1;
+}
+
+export function workTransitionPose(transition,motion=true) {
+  const rest={opacity:1,x:0,z:0,rotationY:0,scale:1};
+  if(!motion||!transition||transition.from!==WORK_START||transition.to!==WORK_START||transition.workFrom===transition.workTo||transition.blend>=1)return rest;
+  const outgoing=transition.blend<.5,phase=outgoing?transition.blend*2:(1-transition.blend)*2;
+  const direction=Math.sign(transition.workTo-transition.workFrom)||1;
+  return {opacity:viewOpacity(phase),x:(outgoing?-1:1)*direction*phase*1.2,z:-phase*2.2,rotationY:(outgoing?-1:1)*direction*phase*.15,scale:1-phase*.06};
+}
+
+export function swipeStep(deltaX,deltaY) {
+  return Math.abs(deltaY)>55&&Math.abs(deltaY)>Math.abs(deltaX)*1.2?Math.sign(deltaY):0;
 }

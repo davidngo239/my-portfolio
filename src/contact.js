@@ -1,8 +1,11 @@
-export const contactEmail='ngohung2395@gmail.com';
+import { profile } from './personal-content.js';
+export const contactEmail=profile.email;
+export const contactPhone=profile.phone;
 export const socialLinks=[
   {name:'GitHub',handle:'davidngo239',url:'https://github.com/davidngo239'},
   {name:'LinkedIn',handle:'David Ngo',url:'https://www.linkedin.com/in/davidngo239/'},
   {name:'Facebook',handle:'davidngo239',url:'https://www.facebook.com/davidngo239/'},
+  {name:'Instagram',handle:'davidngo239',url:'https://www.instagram.com/davidngo239/'},
   {name:'Website',handle:'anhdevcapital.com',url:'https://anhdevcapital.com/'},
 ];
 // Public browser configuration reused from cv.anhdevcapital.com; not an API secret.

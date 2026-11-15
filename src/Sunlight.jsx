@@ -1,3 +1,4 @@
+import { isCompactViewport } from './mobile-layout';
 import { useEffect,useMemo,useRef } from 'react';
 import { useFrame,useThree } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
@@ -49,7 +50,7 @@ float alpha=(.025+rim*.3+shine*.8+glint*.25)*dew;
 gl_FragColor=vec4(color,alpha);}`;
 
 export default function Sunlight({ motion,progress }) {
-  const {camera,viewport,size}=useThree(),small=size.width<760;
+  const {camera,viewport,size}=useThree(),small=isCompactViewport(size.width,size.height);
   const root=useRef(),sunMesh=useRef(),moonMesh=useRef(),drops=useRef(),time=useRef(0),nightAlpha=useRef(0);
   const lunarMap=useTexture('/images/moon-nasa.jpg');
   const uniforms=useMemo(()=>({aspect:{value:1},sun:{value:0},moon:{value:0},dew:{value:0},sunset:{value:0},honor:{value:0},time:{value:0},lunarMap:{value:lunarMap}}),[lunarMap]);
