@@ -1,0 +1,44 @@
+[
+  {
+    "title": "AXON",
+    "description": "Public safety products, digital evidence workflows, device integrations, automated testing and feature delivery. Senior Software Engineer, onsite, as listed in the supplied CV.",
+    "url": "https://www.axon.com/",
+    "image": null
+  },
+  {
+    "title": "Space T Interior Platform",
+    "description": "An interior platform, connecting users(homeowners) with interior firms. A furniture products business, owning a social media network and blog with large traffic.",
+    "url": "https://cv.anhdevcapital.com/projects/spacet",
+    "image": "https://cv.anhdevcapital.com/assets/imgs/projects/spacet/spacet/spacet-home-pc.png"
+  },
+  {
+    "title": "AIA Viet Nam",
+    "description": "AIA Vietnam is a leading life insurance company that offers a diverse range of life insurance products, health insurance, and investment solutions to meet the financial protection needs of its customers.",
+    "url": "https://cv.anhdevcapital.com/projects/viezon",
+    "image": "https://cv.anhdevcapital.com/assets/imgs/projects/tuoitresoft/aia/home-pc.png"
+  },
+  {
+    "title": "Diamond Wallets",
+    "description": "Diamond Wallets is a trusted cryptocurrency wallet that offers features that make it easy to transfer cryptocurrencies between blockchains, manage digital assets, and portfolios.",
+    "url": "https://cv.anhdevcapital.com/projects/diamond-wallets",
+    "image": "https://cv.anhdevcapital.com/assets/imgs/projects/tuoitresoft/diamond-wallets/img-pc-2.png"
+  },
+  {
+    "title": "Viezon E-Commerce",
+    "description": "Viezon is an online learning system, allowing easy connection between instructors and Students. Buy and sell courses and payment online. Create your own community ecosystem.",
+    "url": "https://cv.anhdevcapital.com/projects/viezon-ecommerce",
+    "image": "https://cv.anhdevcapital.com/assets/imgs/projects/tuoitresoft/viezon/img-pc-1.png"
+  },
+  {
+    "title": "Hubbco",
+    "description": "A comprehensive travel booking platform that allows users to book flights, hotels, and rental cars, and offers curated recommendations for popular destinations.",
+    "url": "https://cv.anhdevcapital.com/projects/hubbco",
+    "image": "https://cv.anhdevcapital.com/assets/imgs/projects/namtech/hubbco/hubbco-pc-1.png"
+  },
+  {
+    "title": "The Natives",
+    "description": "The Natives is the part of global design & development agency. An agency designed for the customer.",
+    "url": "https://cv.anhdevcapital.com/projects/the-natives",
+    "image": "https://cv.anhdevcapital.com/assets/imgs/projects/namtech/the-natives/img-pc-1.png"
+  }
+]

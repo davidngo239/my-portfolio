@@ -1,0 +1,75 @@
+{
+  "source": "MyCV.pdf supplied by the owner; cv.anhdevcapital.com",
+  "name": "Ngo Van Hung",
+  "alias": "David Ngo",
+  "brand": "Anh Dev Capital",
+  "experienceYears": 7,
+  "title": "Senior Software Engineer",
+  "focus": "Digital engineering / Web, Blockchain & AI",
+  "email": "ngohung2395@gmail.com",
+  "phone": "0824226777",
+  "location": "Go Vap, Ho Chi Minh City, Vietnam",
+  "birthDate": "02/03/1995",
+  "summary": "I design and improve digital products, with a focus on usability, performance, SEO and reliable delivery.",
+  "strengths": [
+    "System design and product development",
+    "Website performance, SEO and debugging",
+    "Team leadership, planning and code review",
+    "Testing, deployment and quality assurance"
+  ],
+  "hobbies": [
+    "Learning new technology",
+    "Badminton",
+    "Swimming",
+    "Gym and exercise"
+  ],
+  "activities": [
+    "Company football and team picnics",
+    "Volunteer blood donation"
+  ],
+  "languages": [
+    "Vietnamese",
+    "English - intermediate"
+  ],
+  "goal": "Contribute my skills to meaningful products, keep learning and work with people who respect and learn from one another.",
+  "education": [
+    {
+      "title": "Electronics and Communication Engineering Technology",
+      "school": "Saigon University",
+      "period": "Sep 2015 - May 2020",
+      "note": "Graduated with honors"
+    },
+    {
+      "title": "Electronics engineering and computer programming",
+      "school": "Ton Duc Thang School",
+      "period": "Aug 2012 - Jun 2015",
+      "note": "School study as listed in the CV"
+    }
+  ],
+  "experience": [
+    {
+      "role": "Senior Software Engineer",
+      "company": "AXON (onsite)",
+      "period": "Oct 2024 - Present (as listed in CV)",
+      "summary": "Product maintenance and development, feature delivery, device integrations, automated testing, planning and collaboration with product managers."
+    },
+    {
+      "role": "Full-Stack Engineer",
+      "company": "Space T Company Limited",
+      "period": "1 year 2 months",
+      "summary": "Platform, admin and partner apps, real-time chat, social features, APIs, performance, SEO and deployment."
+    },
+    {
+      "role": "Front-End Developer / Front-End Leader",
+      "company": "TuoiTreSoft Technology",
+      "period": "3 years 7 months",
+      "summary": "Feature analysis, team planning, task allocation, architecture, delivery and code review across insurance, wallet and learning platforms."
+    },
+    {
+      "role": "Front-End Developer",
+      "company": "Namtech Solutions Pte Ltd",
+      "period": "6 months",
+      "summary": "Web applications for commerce, travel, editorial and agency work."
+    }
+  ]
+}
