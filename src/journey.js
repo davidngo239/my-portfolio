@@ -19,24 +19,15 @@ export function currentScreen(progress) {
 export const projectIndex=value=>Math.max(0,Math.min(WORK_END-WORK_START,Math.round(value-WORK_START)));
 export const timelineIndex = progress => Math.max(0,Math.min(TIMELINE_STOPS-1,Math.round(progress-TIMELINE_START)));
 export function wheelStep(state,delta,now) {
-  // A new gesture must not be discarded just because the previous view is still animating.
+  // Momentum belongs to the same gesture until wheel events go quiet.
   if(now-state.lastAt>180){state.total=0;state.blocked=false;}
   state.lastAt=now;
-  if(state.blocked){
-    // Ignore decaying momentum, but accept sustained input or an intentional reversal.
-    if(now<state.lockedUntil){
-      if(Math.sign(delta)===state.direction){state.total=0;return 0;}
-      state.total+=delta;
-      if(Math.abs(state.total)<30)return 0;
-      delta=state.total;
-    }
-    state.total=0;state.blocked=false;
-  }
+  if(state.blocked)return 0;
   if(Math.sign(delta)!==Math.sign(state.total))state.total=0;
   state.total+=delta;
   if(Math.abs(state.total)<30)return 0;
   const direction=Math.sign(state.total);
-  state.total=0;state.blocked=true;state.direction=direction;state.lockedUntil=now+950;
+  state.total=0;state.blocked=true;
   return direction;
 }
 export function transitionOffset(screen,progress,transition) {

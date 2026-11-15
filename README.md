@@ -5,10 +5,10 @@ React 19 + Vite + React Three Fiber. Portrait is the owner-supplied 2D image; ri
 ## Run
 
 ```sh
-npm ci
-npm run dev
-npm test
-npm run build
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm test
+pnpm build
 ```
 
 Vite defaults to http://127.0.0.1:5173. `dist` is the production static build.
@@ -65,8 +65,6 @@ Sunlight is a Three.js sphere cropped by the left viewport edge plus an additive
 
 The reference https://karma-tracks.com/all was visually inspected. The archive uses a pale sky, layered peach/gray Cloud billboards from the installed Drei component, and 162 small photo planes scattered at different world depths. It supports drag/WASD panning, filtering sample photographs by title and clicking to enlarge a photo. Scrolling inside the archive moves the photo world away in full depth steps. The reference website's code and proprietary assets are not copied. Cloud sprite source: public/images/journey/CLOUD-SOURCE.txt. The archive currently contains 34 distinct local sample photographs across 162 frame instances and 18 depth stops. Start / Middle / End controls and a depth counter support longer-scroll testing. Future frames fade in as they enter camera range, so the later stops are not empty. Temporary scenic photos are local Unsplash samples, credited in public/images/journey/CREDITS.json; they are not personal records. Replace src/personal-content.js with actual photos and dates. No certificates are invented; the credential gallery explicitly awaits real documents.
 
-
-
 The atmosphere follows the chapter: the original sun and sunset remain, with a small animated coastal reflection above the music on the lower right. The night views use a larger NASA-textured moon that moves in from the right at a deeper Z position, an additive star field / galaxy and orbiting geometric spacecraft. The photo archive is the morning scene: bright sky, moving clouds, drifting instanced dew and animated condensation shaders on the photo surfaces. Reduced-motion mode freezes ambient movement.
 
 Credentials use a gold/purple exhibit and open a native detail dialog from either the Three.js image or its keyboard-accessible preview button. `src/credential-art.js` derives the exhibit from verified records in `src/personal-content.js`; the seven distinct owner-supplied certificate/award photographs are shown in their original pixels, with display-only corner projection for crop, rotation and perspective. The modal displays the full-size source image. School information, interests and background are transcribed from the owner-supplied MyCV.pdf.
@@ -83,7 +81,7 @@ Connect is the final full-screen chapter and primary-navigation item after Crede
 
 Milestones is the navigation label for the certificate/education chapter. The shared Canvas event manager filters invisible ancestors and scene ownership before dispatching any Three.js pointer event, and DOM controls/text panels do not raycast into exhibits behind them. Starting navigation closes photo/certificate dialogs and clears their state; returning to a view does not reopen an old preview.
 
-Personal data is centralized in `src/assets/profile.json` and professional case studies in `src/assets/professional-work.json`. The owner-supplied MyCV.pdf is the source for education, awards, employment, interests and contact details. The owner explicitly updated total experience to 7 years in digital engineering; specific technology stacks are not listed. About opens additional background, and Space T opens the professional work archive. The original PDF is not published. Internal Work transitions fade and move both the Three.js exhibit and its accompanying copy, with immediate changes in reduced-motion mode. Personal timeline photos and the future AI Automation URL are still needed.
+Personal data is centralized in `src/assets/profile.json` and professional case studies in `src/assets/professional-work.json`. The owner-supplied MyCV.pdf is the source for education, awards, employment, interests and contact details. The owner explicitly updated total experience to 8+ years in digital engineering; specific technology stacks are not listed. About opens additional background, and Space T opens the professional work archive. The original PDF is not published. Internal Work transitions fade and move both the Three.js exhibit and its accompanying copy, with immediate changes in reduced-motion mode. Personal timeline photos and the future AI Automation URL are still needed.
 
 Milestones now uses `src/assets/credentials.json` and original photographs in `public/images/milestones/`. Four-corner framing is shared between Three.js texture projection and the responsive document dialog. No text, seal, signature or hidden content is regenerated. The Startup prize is Second Prize as shown in the supplied board photograph. The Nguyễn Thanh Cơ document is excluded at the owner's request. Duplicate academic and participation photos are omitted in favor of the clearest complete source. The CREATION and Startup photographs retain occlusions present in the originals. A full-resolution original link remains available in every detail dialog.
 

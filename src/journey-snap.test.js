@@ -14,13 +14,13 @@ import { galleryLayout,GALLERY_CARD_COUNT } from './timeline-layout.js';
 import { galleryPhotos } from './personal-content.js';
 import { credentialExhibits } from './credential-art.js';
 test('one wheel gesture produces one complete step even with trackpad momentum',()=>{
-  const s={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false};
+  const s={lastAt:-Infinity,total:0,blocked:false};
   assert.equal(wheelStep(s,15,0),0);assert.equal(wheelStep(s,20,10),1);
   for(let t=30;t<1500;t+=30)assert.equal(wheelStep(s,70*Math.exp(-t/170),t),0);
   assert.equal(wheelStep(s,60,1800),1);assert.equal(wheelStep(s,-60,3000),-1);
 });
 test('successive deliberate scrolls are accepted during the previous transition',()=>{
-  const state={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false};
+  const state={lastAt:-Infinity,total:0,blocked:false};
   for(let t=0;t<3600;t+=600){
     assert.equal(wheelStep(state,100,t),1);
     assert.equal(wheelStep(state,40,t+25),0);
@@ -240,27 +240,12 @@ test('Work keeps its curved upright gallery and closes the same row into an unli
  assert.ok(Math.abs(end.x-start.x)<1e-9&&Math.abs(end.z-start.z)<1e-9);
 });
 
-test('sustained wheel input progresses without requiring an artificial pause',()=>{
- const state={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false},steps=[];
- for(let time=0;time<=2880;time+=80)if(wheelStep(state,70,time))steps.push(time);
- assert.deepEqual(steps,[0,960,1920,2880]);
-});
-test('an intentional wheel reversal interrupts the lock while minor trackpad noise does not',()=>{
- const state={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false};
- assert.equal(wheelStep(state,100,0),1);
- assert.equal(wheelStep(state,-3,40),0);
- assert.equal(wheelStep(state,-100,80),-1);
- assert.equal(wheelStep(state,100,120),1);
-});
-
-test('small continuous trackpad packets still advance after the current view transition',()=>{
- const state={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false},steps=[];
- for(let time=0;time<=3300;time+=16)if(wheelStep(state,5,time))steps.push(time);
- assert.deepEqual(steps,[80,1120,2160,3200]);
-});
-test('a deliberate reversal can accumulate from small trackpad packets',()=>{
- const state={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false};
- assert.equal(wheelStep(state,100,0),1);
- for(let i=1;i<=5;i++)assert.equal(wheelStep(state,-5,i*16),0);
- assert.equal(wheelStep(state,-5,96),-1);
+test('a long burst triggers one step even after the view settles and the wheel changes direction',()=>{
+  const state={lastAt:-Infinity,total:0,blocked:false},steps=[];
+  for(let time=0;time<=3200;time+=16){
+    const direction=wheelStep(state,time<1600?5:-5,time);
+    if(direction)steps.push(direction);
+  }
+  assert.deepEqual(steps,[1]);
+  assert.equal(wheelStep(state,-60,3400),-1);
 });

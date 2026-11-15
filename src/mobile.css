@@ -27,6 +27,7 @@
   .sculpture-intro .hero-message {margin:0}
   .hero-3d-stage {height:clamp(96px,18dvh,160px)}
   .sculpture-intro .sculpture-description {font-size:16px;line-height:1.5;margin:8px 0 14px!important}
+  .sculpture-intro .studio-bio {margin:0 auto 8px}
   .sculpture-actions {display:flex;justify-content:center;gap:20px}
   .sculpture-actions button {min-height:44px;font-size:13px;padding:8px 0;gap:12px}
   .portrait-stage {left:0;top:calc(124px + var(--safe-top));bottom:auto;width:100%;height:clamp(250px,60dvh,560px)}
@@ -129,6 +130,8 @@
   .project-discipline {font-size:9px}
   .project-summary .mobile-full-copy {display:none}
   .project-summary .mobile-short-copy {display:inline}
+  .project-summary>p {font-size:12px;line-height:1.45}
+  .project-destinations {gap:0 12px}
   .honor-view .credentials-content h2 {font-size:27px;margin:8px 0}
   .honor-view .credentials-content .chapter-intro {display:none}
   .sculpture-intro .sculpture-description {font-size:14px}
@@ -160,6 +163,8 @@
   .profile-background-button {min-height:44px;margin:0;font-size:11px}
   .project-story {top:86px;left:5%;width:36%;display:block}
   .project-story h2 {font-size:30px;letter-spacing:-1.5px;margin:10px 0}.project-discipline {font-size:9px}
+  .project-summary .mobile-full-copy {display:none}
+  .project-summary .mobile-short-copy {display:inline}
   .project-summary {position:static}.project-summary>p {position:static;font-size:12px;line-height:1.5;margin:12px 0 4px}
   .project-destinations {position:static;gap:12px;margin:0;flex-wrap:wrap}.project-destinations a,.project-destinations .professional-work-button {min-height:44px;font-size:11px;padding:8px 0}
   .project-image-help {display:none}

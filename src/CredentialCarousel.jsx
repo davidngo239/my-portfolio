@@ -57,7 +57,7 @@ export default function CredentialCarousel({ position,onPosition,onSelect,progre
   });
   useEffect(()=>{
     const root=gl.domElement.closest('.workspace'),raycaster=new Raycaster(),pointer=new Vector2();
-    const gesture={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false};
+    const gesture={lastAt:-Infinity,total:0,blocked:false};
     const move=e=>{
       const start=drag.current;if(!start||e.pointerId!==start.id)return;
       const dx=e.clientX-start.x,dy=e.clientY-start.y;

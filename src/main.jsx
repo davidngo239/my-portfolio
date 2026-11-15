@@ -1,11 +1,11 @@
-import React, { Component, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Canvas,events } from '@react-three/fiber';
 import './style.css';
 import './mobile.css';
 import AudioPlayer from './AudioPlayer';
 import Icon from './Icon';
 import ProfileView from './ProfileView';
+import { profile } from './personal-content';
 import HeroIntro from './HeroIntro';
 import { ProjectScreen,TimelineScreen,CredentialsScreen } from './JourneyScreens';
 import { SCREENS,screenNames,CREDENTIAL_SCREEN,CONTACT_SCREEN,TIMELINE_START,nextJourneyStop } from './journey';
@@ -14,8 +14,7 @@ import ContactScreen from './ContactScreen';
 import CredentialDocument from './CredentialDocument';
 import { credentialTarget } from './credential-carousel';
 import { credentialExhibits } from './credential-art';
-import { filterSceneHits,sceneUiSelector } from './scene-interaction';
-const Scene=lazy(()=>import('./Scene'));
+const SceneCanvas=lazy(()=>import('./SceneCanvas'));
 
 class SceneBoundary extends Component {
   state={failed:false};
@@ -37,16 +36,24 @@ function App() {
     setPhoto(null);setCredential(null);document.body.style.cursor='';
   },[]);
   const {progress,screen,memory,selectedProject,goTo}=useJourney(workspace,motion,closeDialogs);
-  const sceneEvents=useMemo(()=>state=>{
-    const manager=events(state);
-    return {...manager,
-      filter:hits=>filterSceneHits(hits,progress),
-      compute:(event,state,previous)=>{
-        manager.compute(event,state,previous);
-        if(event.target instanceof Element&&event.target.closest(sceneUiSelector))state.raycaster.camera=null;
-      },
+  useEffect(()=>{
+    const recovery=history.state?.portfolioSceneRecovery;
+    if(recovery?.destination!==undefined){
+      history.replaceState({...history.state,portfolioSceneRecovery:{entry:recovery.entry}},'');
+      goTo(recovery.destination);
+    }
+    const recover=event=>{
+      // An open tab can still request a lazy chunk removed by a new build.
+      if(history.state?.portfolioSceneRecovery?.entry===import.meta.url)return;
+      event.preventDefault();
+      history.replaceState({...history.state,portfolioSceneRecovery:{
+        entry:import.meta.url,destination:progress.transition?.destination??screen,
+      }},'');
+      location.reload();
     };
-  },[progress]);
+    window.addEventListener('vite:preloadError',recover);
+    return()=>window.removeEventListener('vite:preloadError',recover);
+  },[goTo,progress,screen]);
   useEffect(closeDialogs,[screen,selectedProject,closeDialogs]);
   useEffect(()=>{
     const query=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -58,14 +65,14 @@ function App() {
     <a className="skip" href="#intro" onClick={()=>goTo(0)}>Skip to introduction</a>
     <div className="music-background" ref={setMusicBackground} aria-hidden="true"/>
     <div className="scene" aria-label="3D portfolio, project exhibits, cloud photo timeline and credential gallery">
-      <SceneBoundary><Suspense fallback={<div className="loading"><span/>Opening the studio…</div>}><Canvas events={sceneEvents} eventSource={workspace} eventPrefix="client" dpr={[1,1.5]} camera={{fov:40,near:.1,far:200,position:[0,.4,11.5]}} gl={{antialias:true,powerPreference:'high-performance'}} fallback={<div className="fallback">3D needs WebGL. Use the menu to read all sections.</div>}><Scene motion={motion} onReady={setReady} scroll={progress} galleryQuery={galleryQuery} onPhotoSelect={setPhoto} selectedProject={selectedProject} onCredentialSelect={setCredential} credentialPosition={credentialPosition} onCredentialPosition={setCredentialPosition}/></Canvas></Suspense></SceneBoundary>
+      <SceneBoundary><Suspense fallback={<div className="loading"><span/>Opening the studio…</div>}><SceneCanvas workspace={workspace} motion={motion} onReady={setReady} scroll={progress} galleryQuery={galleryQuery} onPhotoSelect={setPhoto} selectedProject={selectedProject} onCredentialSelect={setCredential} credentialPosition={credentialPosition} onCredentialPosition={setCredentialPosition}/></Suspense></SceneBoundary>
     </div>
-    <div className="portrait-stage" aria-hidden={screen!==0}><div className="portrait-aura"/><span className="portrait-word" aria-hidden="true">CREATE.</span><img className={`portrait-sample ${portraitReady?'portrait-loaded':''}`} onLoad={()=>setPortraitReady(true)} onError={()=>setPortraitReady(true)} src="/images/anh-dev-capital-portrait.png" alt="Portrait of Anh Dev Capital" fetchPriority="high"/></div>
-    <div className="portrait-caption" aria-hidden={screen!==0}><span>Developer. Builder. Problem solver.</span><b>Anh Dev <span className="capital-word">Capital</span></b></div>
+    <div className="portrait-stage" aria-hidden={screen!==0}><span className="portrait-word" aria-hidden="true">CREATE.</span><img className={`portrait-sample ${portraitReady?'portrait-loaded':''}`} onLoad={()=>setPortraitReady(true)} onError={()=>setPortraitReady(true)} src="/images/anh-dev-capital-portrait.png" alt="Portrait of Anh Dev Capital" fetchPriority="high"/></div>
+    <div className="portrait-caption" aria-hidden={screen!==0}><span>{profile.title}</span><b>Anh Dev <span className="capital-word">Capital</span></b></div>
     <div className="shade"/>
     <div className="right-atmosphere" aria-hidden="true"><div className="aurora aurora-violet"/><div className="aurora aurora-blue"/></div>
     <header>
-      <a href="#intro" className="brand" onClick={()=>goTo(0)} aria-label="ADev Capital studio"><img className="brand-logo" src="/images/anhdevcapital-logo.png" alt="" width="48" height="48"/><span className="brand-wordmark">ADev <em>Capital</em><small>DEVELOPER · AI AUTOMATION</small></span></a>
+      <a href="#intro" className="brand" onClick={()=>goTo(0)} aria-label="ADev Capital studio"><img className="brand-logo" src="/images/anhdevcapital-logo.png" alt="" width="48" height="48"/><span className="brand-wordmark">ADev <em>Capital</em><small>{profile.title}</small></span></a>
       <nav className="studio-dock" aria-label="Studio navigation">{[['Studio',0],['About',1],['Work',2],['Loved',TIMELINE_START],['Milestones',CREDENTIAL_SCREEN],['Connect',CONTACT_SCREEN]].map(([name,index])=>{const selected=screen===index;return <button key={name} className={selected?'active':''} aria-current={selected?'page':undefined} onClick={()=>goTo(index)}>{name}</button>;})}</nav>
       <button className="cv-link" onClick={()=>goTo(1)}><span>About me</span></button>
     </header>

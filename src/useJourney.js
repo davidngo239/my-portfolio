@@ -13,7 +13,8 @@ export default function useJourney(workspace, motion,onNavigate) {
     const root=workspace.current,panels=[...root.querySelectorAll('[data-screen]')];
     let frame,renderedValue,renderedScreen,lastScreen=0,lastMemory=0,lastProject=0,touchY=null,touchX=null,touchScroller=null,touchScrollTop=0;
     let tween={from:progress.current,to:progress.current,start:performance.now(),fromScreen:currentScreen(progress.current),toScreen:currentScreen(progress.current)};
-    const gesture={lastAt:-Infinity,lockedUntil:0,total:0,blocked:false};
+    const gesture={lastAt:-Infinity,total:0,blocked:false};
+    let keyLockedUntil=0;
     const isTransport=element=>element instanceof Element&&element.closest('input,textarea,select, .music-player, .music-playlist, dialog');
     const step=direction=>goTo(Math.round(target.current)+direction);
     const wheel=event=>{
@@ -30,7 +31,7 @@ export default function useJourney(workspace, motion,onNavigate) {
     const key=event=>{
       if(event.target instanceof Element&&event.target.closest('input,textarea,select,button,a,dialog'))return;
       const direction=['ArrowDown','PageDown',' '].includes(event.key)?1:['ArrowUp','PageUp'].includes(event.key)?-1:0;
-      if(direction&&!event.repeat){event.preventDefault();if(performance.now()>=gesture.lockedUntil){step(direction);gesture.lockedUntil=performance.now()+950;}}
+      if(direction&&!event.repeat){event.preventDefault();if(performance.now()>=keyLockedUntil){step(direction);keyLockedUntil=performance.now()+950;}}
       if(event.key==='Home'||event.key==='End'){event.preventDefault();goTo(event.key==='Home'?0:JOURNEY_LAST);}
     };
     const touchStart=event=>{touchX=event.touches[0].clientX;touchY=isTransport(event.target)&&!event.target.closest('dialog[open]')?null:event.touches[0].clientY;touchScroller=event.target.closest('dialog[open],[data-view-scroll]');touchScrollTop=touchScroller?.scrollTop||0;};
@@ -47,7 +48,7 @@ export default function useJourney(workspace, motion,onNavigate) {
       progress.current=tween.from+(tween.to-tween.from)*blend;
       if(t===1)progress.current=tween.to;
       const value=progress.current;
-      progress.transition={from:tween.fromScreen,to:tween.toScreen,blend,direction:Math.sign(tween.to-tween.from)||1,workFrom:projectIndex(tween.from),workTo:projectIndex(tween.to)};
+      progress.transition={from:tween.fromScreen,to:tween.toScreen,destination:tween.to,blend,direction:Math.sign(tween.to-tween.from)||1,workFrom:projectIndex(tween.from),workTo:projectIndex(tween.to)};
       const workPose=workTransitionPose(progress.transition,motion);
       const next=blend<.5?tween.fromScreen:tween.toScreen,nextMemory=timelineIndex(value);
       // Settled views do not need their DOM attributes rewritten on every animation frame.

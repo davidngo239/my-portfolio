@@ -1,5 +1,5 @@
 import { isCompactViewport } from './mobile-layout';
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Grid } from '@react-three/drei';
 import { MathUtils, AdditiveBlending, Vector3, Color } from 'three';
@@ -83,7 +83,7 @@ export default function Scene({ motion, onReady, scroll,galleryQuery,onPhotoSele
     <pointLight position={[3, 0, 2]} intensity={25} color="#63cfff"/>
     <group ref={stage} name="scroll-stage"><Portal motion={motion}/></group>
     <Grid ref={floor} position={[0, -3.4, 0]} args={[30, 30]} cellSize={.7} cellThickness={.5} cellColor="#20203a" sectionSize={3.5} sectionColor="#5b3e7d" sectionThickness={.8} fadeDistance={22} fadeStrength={1.5} infiniteGrid/>
-    <ChapterScenes progress={scroll} motion={motion} galleryQuery={galleryQuery} onPhotoSelect={onPhotoSelect} selectedProject={selectedProject} onCredentialSelect={onCredentialSelect} credentialPosition={credentialPosition} onCredentialPosition={onCredentialPosition}/>
+    <Suspense fallback={null}><ChapterScenes progress={scroll} motion={motion} galleryQuery={galleryQuery} onPhotoSelect={onPhotoSelect} selectedProject={selectedProject} onCredentialSelect={onCredentialSelect} credentialPosition={credentialPosition} onCredentialPosition={onCredentialPosition}/></Suspense>
     <Camera motion={motion} scroll={scroll}/>
     <EffectComposer multisampling={2}><Bloom luminanceThreshold={1.15} intensity={.9} mipmapBlur/><Vignette ref={vignette} offset={.25} darkness={.5}/></EffectComposer>
   </>;
