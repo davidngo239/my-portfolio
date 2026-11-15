@@ -17,7 +17,7 @@ export default function useJourney(workspace, motion,onNavigate) {
     const isTransport=element=>element instanceof Element&&element.closest('input,textarea,select, .music-player, .music-playlist, dialog');
     const step=direction=>goTo(Math.round(target.current)+direction);
     const wheel=event=>{
-      if(event.ctrlKey)return;
+      if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
       const modal=event.target.closest('dialog[open]');
       if(!modal&&isTransport(event.target))return;
       const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
@@ -39,7 +39,7 @@ export default function useJourney(workspace, motion,onNavigate) {
       if(touchY===null)return;
       const direction=swipeStep(touchX-event.changedTouches[0].clientX,touchY-event.changedTouches[0].clientY);touchY=null;
       if(touchScroller&&touchScroller.scrollTop!==touchScrollTop)return;
-      if(direction&&performance.now()>=gesture.lockedUntil){step(direction);gesture.lockedUntil=performance.now()+950;}
+      if(direction)step(direction);
     };
     const tick=now=>{
       if(target.current!==tween.to)tween={from:progress.current,to:target.current,start:now,fromScreen:currentScreen(progress.current),toScreen:currentScreen(target.current)};

@@ -16,7 +16,7 @@ export function ProjectScreen({ selected }) {
       <div className="project-destinations">{project.url?<a href={project.url} target="_blank" rel="noreferrer">Visit project</a>:<span>In development · link coming later</span>}{project.details&&<a href={project.details} target="_blank" rel="noreferrer">The case study</a>}{selected===0&&<button className="professional-work-button" onClick={()=>setArchive(true)}>More work</button>}</div></div>
     </div>
     {archive&&<dialog ref={dialog} className="background-dialog work-archive-dialog" aria-label="Professional work archive" onClose={()=>setArchive(false)} onCancel={()=>setArchive(false)}><button className="close" aria-label="Close work archive" onClick={()=>setArchive(false)} autoFocus>Close</button><span className="chapter-eyebrow">FROM MY CV / PROFESSIONAL WORK</span><h3>Projects & contributions.</h3><div className="work-archive-grid">{professionalWork.map(item=><article key={item.title}>{item.image&&<img src={item.image} alt={item.title} loading="lazy"/>}<h4>{item.title}</h4><p>{item.description}</p><a href={item.url} target="_blank" rel="noreferrer">View project</a></article>)}</div></dialog>}
-    <span className="project-image-help">{['DRAG OR SCROLL THE ORBIT · CLICK TO EXPLORE','MOVE TO ROTATE · CLICK THE EMBLEM','FOLLOW THE SIGNAL · CLICK THE CORE'][selected]} · SCROLL FOR NEXT WORK</span>
+    <span className="project-image-help">{['DRAG SIDEWAYS TO EXPLORE · SCROLL DOWN FOR NEXT WORK','MOVE TO ROTATE · CLICK THE EMBLEM','FOLLOW THE SIGNAL · CLICK THE CORE'][selected]} · SCROLL FOR NEXT WORK</span>
   </div>;
 }
 export function TimelineScreen({ memory,onMemory,query,onQuery }) {

@@ -22,12 +22,21 @@ export function wheelStep(state,delta,now) {
   // A new gesture must not be discarded just because the previous view is still animating.
   if(now-state.lastAt>180){state.total=0;state.blocked=false;}
   state.lastAt=now;
-  if(state.blocked)return 0;
+  if(state.blocked){
+    // Ignore decaying momentum, but accept sustained input or an intentional reversal.
+    if(now<state.lockedUntil){
+      if(Math.sign(delta)===state.direction){state.total=0;return 0;}
+      state.total+=delta;
+      if(Math.abs(state.total)<30)return 0;
+      delta=state.total;
+    }
+    state.total=0;state.blocked=false;
+  }
   if(Math.sign(delta)!==Math.sign(state.total))state.total=0;
   state.total+=delta;
   if(Math.abs(state.total)<30)return 0;
   const direction=Math.sign(state.total);
-  state.total=0;state.blocked=true;state.lockedUntil=now+950;
+  state.total=0;state.blocked=true;state.direction=direction;state.lockedUntil=now+950;
   return direction;
 }
 export function transitionOffset(screen,progress,transition) {
