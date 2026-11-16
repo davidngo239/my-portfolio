@@ -1,11 +1,11 @@
 import { useCallback,useEffect, useRef, useState } from 'react';
-import { advanceTimelineAutoplay,clampJourney,currentScreen,transitionOffset,projectIndex,timelineIndex,wheelStep,JOURNEY_LAST,viewOpacity,workTransitionPose,WORK_START,swipeStep,TIMELINE_START,TIMELINE_END } from './journey';
+import { advanceTimelineAutoplay,journeyDestination,LOVED_ENABLED,currentScreen,transitionOffset,projectIndex,timelineIndex,wheelStep,JOURNEY_LAST,viewOpacity,workTransitionPose,WORK_START,swipeStep,TIMELINE_START,TIMELINE_END } from './journey';
 
 export default function useJourney(workspace, motion,onNavigate) {
   const progress=useRef(0),target=useRef(0);
   const [screen,setScreen]=useState(0),[memory,setMemory]=useState(0),[selectedProject,setSelectedProject]=useState(0);
   const goTo=useCallback(next=>{
-    const value=Math.round(clampJourney(next));
+    const value=journeyDestination(next,target.current);
     if(target.current===value)return;
     onNavigate();target.current=value;
   },[onNavigate]);
@@ -50,7 +50,7 @@ export default function useJourney(workspace, motion,onNavigate) {
       lastTick=now;
       if(target.current!==tween.to)tween={from:progress.current,to:target.current,start:now,fromScreen:currentScreen(progress.current),toScreen:currentScreen(target.current)};
       const t=Math.min(1,(now-tween.start)/(motion?1000:500)),blend=t*t*(3-2*t);
-      const autoAdvance=motion&&t===1&&progress.current===tween.to&&tween.to>=TIMELINE_START&&tween.to<TIMELINE_END&&
+      const autoAdvance=LOVED_ENABLED&&motion&&t===1&&progress.current===tween.to&&tween.to>=TIMELINE_START&&tween.to<TIMELINE_END&&
         !document.hidden&&touchY===null&&!autoplay.matches('[aria-pressed="true"],:focus-visible')&&
         !(hover.matches&&autoplay.matches(':hover'))&&!root.querySelector('dialog[open],.timeline-toolbar :focus');
       if(autoAdvance)target.current=tween.to=advanceTimelineAutoplay(tween.to,seconds);

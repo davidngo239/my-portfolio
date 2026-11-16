@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceTimelineAutoplay,clampJourney,currentScreen,panelOffset,timelineIndex,SCREENS,TIMELINE_START,TIMELINE_END,TIMELINE_STOPS,CREDENTIAL_SCREEN,JOURNEY_LAST,nextJourneyStop,CONTACT_SCREEN,WORK_START,WORK_END,projectIndex } from './journey.js';
+import { advanceTimelineAutoplay,journeyDestination,VISIBLE_SCREENS,clampJourney,currentScreen,panelOffset,timelineIndex,SCREENS,TIMELINE_START,TIMELINE_END,TIMELINE_STOPS,CREDENTIAL_SCREEN,JOURNEY_LAST,nextJourneyStop,CONTACT_SCREEN,WORK_START,WORK_END,projectIndex } from './journey.js';
 test('journey reaches every chapter and clamps its endpoints',()=>{
   assert.equal(clampJourney(-10),0);assert.equal(clampJourney(JOURNEY_LAST+10),JOURNEY_LAST);
   for(const screen of SCREENS)assert.equal(currentScreen(screen),screen);
@@ -39,4 +39,13 @@ test('Work scroll visits all projects before Loved, without tabs or extra chapte
     assert.equal(projectIndex(p),p-WORK_START);assert.equal(nextJourneyStop(WORK_START,p),p+1);
   }
   assert.equal(TIMELINE_START,WORK_END+1);
+});
+
+test('temporarily hidden Loved is skipped in both directions and chapter controls',()=>{
+  assert.deepEqual(VISIBLE_SCREENS,[0,1,WORK_START,CREDENTIAL_SCREEN,CONTACT_SCREEN]);
+  assert.equal(journeyDestination(WORK_END+1,WORK_END),CREDENTIAL_SCREEN);
+  assert.equal(journeyDestination(CREDENTIAL_SCREEN-1,CREDENTIAL_SCREEN),WORK_END);
+  assert.equal(journeyDestination(nextJourneyStop(WORK_START,WORK_END),WORK_END),CREDENTIAL_SCREEN);
+  assert.equal(journeyDestination(TIMELINE_START+4,0),CREDENTIAL_SCREEN);
+  assert.equal(journeyDestination(WORK_START+1,WORK_START),WORK_START+1);
 });

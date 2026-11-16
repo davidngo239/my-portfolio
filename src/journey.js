@@ -6,9 +6,16 @@ export const TIMELINE_END = TIMELINE_START + TIMELINE_STOPS - 1;
 export const CREDENTIAL_SCREEN = TIMELINE_END + 1;
 export const CONTACT_SCREEN=CREDENTIAL_SCREEN+1;
 export const JOURNEY_LAST = CONTACT_SCREEN;
+export const LOVED_ENABLED = false;
 export const SCREENS = [0, 1, 2, TIMELINE_START, CREDENTIAL_SCREEN,CONTACT_SCREEN];
+export const VISIBLE_SCREENS = SCREENS.filter(screen=>LOVED_ENABLED||screen!==TIMELINE_START);
 export const screenNames = {0:'Studio',1:'About',2:'Work',[TIMELINE_START]:'Loved · Photo timeline',[CREDENTIAL_SCREEN]:'Milestones',[CONTACT_SCREEN]:'Connect'};
 export const clampJourney = value => Math.max(0,Math.min(JOURNEY_LAST,value));
+export function journeyDestination(next, previous) {
+  const value=Math.round(clampJourney(next));
+  if(!LOVED_ENABLED&&value>=TIMELINE_START&&value<=TIMELINE_END)return value>previous?CREDENTIAL_SCREEN:WORK_END;
+  return value;
+}
 export function panelOffset(screen, progress) {
   if(screen===WORK_START)return progress<WORK_START?WORK_START-progress:progress>WORK_END?WORK_END-progress:0;
   return screen===TIMELINE_START ? (progress<TIMELINE_START?TIMELINE_START-progress:progress>TIMELINE_END?TIMELINE_END-progress:0) : screen-progress;
