@@ -1,6 +1,20 @@
-Temporary playlist: SoundHelix Song 1, 2 and 3
-Artist: T. Schürger
-Music generated with SoundHelix.
-Source: https://www.soundhelix.com/audio-examples
-Usage: audio examples may be used with credit to SoundHelix and the artist (checked 2026-11-14).
-Files are served locally; playback does not contact SoundHelix.
+Portfolio playlist
+
+"Chill Wave", "Cipher" and "Dream Culture" by Kevin MacLeod (incompetech.com).
+Licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Original MP3 files, unmodified.
+
+Chill Wave
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600048
+Cipher
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100844
+Dream Culture
+https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300046
+
+Downloaded from the artist's official site on 2026-11-16.
+Served locally by this portfolio.
+
+Previous sample files (outside the active playlist)
+SoundHelix Song 1, 2 and 3 by T. Schuerger, generated with SoundHelix.
+https://www.soundhelix.com/audio-examples

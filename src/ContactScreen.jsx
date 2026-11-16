@@ -1,5 +1,6 @@
 import { useEffect,useRef,useState } from 'react';
 import { contactEmail,contactPhone,socialLinks,sendContact } from './contact';
+import ChapterTitle from './ChapterTitle';
 
 export default function ContactScreen() {
   const [status,setStatus]=useState(''),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),sending=useRef(false);
@@ -32,7 +33,7 @@ export default function ContactScreen() {
   return <div className="connect-screen" data-view-scroll>
     <div className="connect-identity">
       <span className="chapter-eyebrow">SAY HELLO / STAY CONNECTED</span>
-      <h2>Good things <br/>start with <br/><em>a conversation.</em></h2>
+      <ChapterTitle lines={['Good things ','start with ','a conversation.']} emphasizeLast/>
       <p>Have an idea, a project, or just something to share?<br/>I’d love to hear from you.</p>
       <div className="connect-email"><a href={`mailto:${contactEmail}`}>{contactEmail}</a><button type="button" onClick={copy} aria-label="Copy email address">Copy</button></div>
       <span className="connect-location">GO VAP, HO CHI MINH CITY, VIETNAM · UTC+7</span>

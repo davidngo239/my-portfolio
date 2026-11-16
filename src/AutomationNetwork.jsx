@@ -15,7 +15,7 @@ export default function AutomationNetwork({ artwork,motion,onSelect }) {
       nodes.current.setMatrixAt(i,dummy.matrix);nodes.current.setColorAt(i,new Color(...(i%7===0?[.5,2,2.4]:[.16,.72,.69])));
     });nodes.current.instanceMatrix.needsUpdate=true;nodes.current.instanceColor.needsUpdate=true;
   },[graph,dummy]);
-  const inspect=e=>{e.stopPropagation();onSelect({image:artwork.image.toDataURL(),title:'AI Automation',caption:'A personal project in development · concept visualization'});};
+  const inspect=e=>{e.stopPropagation();onSelect({image:artwork.image.toDataURL(),title:'AGI Agents',caption:'A personal project in development · concept visualization'});};
   useFrame(({pointer},delta)=>{
     if(!exhibit.current.parent.parent.visible)return;
     if(motion)time.current+=Math.min(delta,.05);

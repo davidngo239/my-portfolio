@@ -4,7 +4,7 @@ import { useFrame,useThree } from '@react-three/fiber';
 import { Cloud,Clouds,useTexture } from '@react-three/drei';
 import { MeshBasicMaterial,MathUtils } from 'three';
 import { galleryPhotos } from './personal-content';
-import { galleryLayout } from './timeline-layout';
+import { galleryCloudDepth,galleryLayout } from './timeline-layout';
 import { TIMELINE_END,TIMELINE_START,viewOpacity,transitionOffset } from './journey';
 
 const skyVertex=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
@@ -36,19 +36,19 @@ float condensation(vec2 photoUv){
 }
 const banks=[
   {p:[0,0,-24],bounds:[13,9,6],volume:24,color:'#aaa8b4',opacity:.52,seed:153},
-  {p:[-10,5,-12],bounds:[7,4,5],volume:24,color:'#aaa9b6',opacity:.62,seed:11},
+  {p:[-10,5,-7],bounds:[7,4,5],volume:24,color:'#aaa9b6',opacity:.62,seed:11},
   {p:[13,-3,-18],bounds:[9,5,6],volume:22,color:'#e5b7a5',opacity:.6,seed:29},
-  {p:[-9,-8,-27],bounds:[10,6,8],volume:24,color:'#dfb6aa',opacity:.65,seed:47},
-  {p:[7,10,-34],bounds:[12,7,8],volume:20,color:'#a7a7b4',opacity:.6,seed:68},
-  {p:[-25,2,-45],bounds:[12,9,10],volume:24,color:'#a9abb8',opacity:.6,seed:85},
-  {p:[30,-2,-55],bounds:[15,10,12],volume:28,color:'#dfb9aa',opacity:.65,seed:109},
-  {p:[2,-20,-62],bounds:[18,11,10],volume:28,color:'#dfb9ad',opacity:.65,seed:121},
+  {p:[-9,-8,-38],bounds:[10,6,8],volume:24,color:'#dfb6aa',opacity:.65,seed:47},
+  {p:[7,10,-52],bounds:[12,7,8],volume:20,color:'#a7a7b4',opacity:.6,seed:68},
+  {p:[-20,2,-66],bounds:[12,9,10],volume:24,color:'#a9abb8',opacity:.6,seed:85},
+  {p:[22,-2,-80],bounds:[15,10,12],volume:28,color:'#dfb9aa',opacity:.65,seed:109},
+  {p:[2,-10,16],bounds:[18,7,10],volume:28,color:'#dfb9ad',opacity:.65,seed:121},
 ];
 export default function TimelineGallery({ progress,motion,query,onSelect }) {
   const {size}=useThree(),small=isCompactViewport(size.width,size.height);
   const textures=useTexture(galleryPhotos.map(p=>p.image));
   const layout=useMemo(()=>galleryLayout(size.width/size.height),[size.width,size.height]);
-  const cards=useRef([]),world=useRef(),cloudWorld=useRef(),sky=useRef(),hovered=useRef(-1),dewTime=useRef(0);
+  const cards=useRef([]),world=useRef(),cloudWorld=useRef(),cloudBanks=useRef([]),sky=useRef(),hovered=useRef(-1),dewTime=useRef(0);
   const pan=useRef({x:0,y:0}),drag=useRef(null),moved=useRef(false);
   const canPick=(event,photo)=>event.object.parent.visible&&progress.current>=TIMELINE_START-.1&&progress.current<=TIMELINE_END+.1&&(!query||photo.title.toLowerCase().includes(query.toLowerCase()))&&!(event.nativeEvent.target instanceof Element&&event.nativeEvent.target.closest('button,a,input,nav,dialog,.music-player'));
   useEffect(()=>{
@@ -85,7 +85,18 @@ export default function TimelineGallery({ progress,motion,query,onSelect }) {
     world.current.position.x=MathUtils.lerp(world.current.position.x,pan.current.x+(motion?pointer.x*.25:0),blend);
     world.current.position.y=MathUtils.lerp(world.current.position.y,pan.current.y+(motion?pointer.y*.15:0),blend);
     world.current.position.z=-history*12;
-    cloudWorld.current.position.set(world.current.position.x*.28,world.current.position.y*.28,-Math.min(history,2)*5);
+    cloudWorld.current.position.set(world.current.position.x*.28,world.current.position.y*.28,0);
+    const cloudHistory=motion?history:0;
+    const drift=Math.sin(cloudHistory*.45)*1.8;
+    cloudBanks.current.forEach((cloud,index)=>{
+      if(!cloud)return;
+      const [x,y,baseDepth]=banks[index].p;
+      const depth=galleryCloudDepth(baseDepth,cloudHistory,index);
+      cloud.position.set(x+drift*Math.cos(index),y+drift*Math.sin(index)*.35,depth);
+      // Recycle distant clouds after they taper out, behind the camera.
+      cloud.scale.setScalar(Math.max(.01,MathUtils.smoothstep(depth,-92,-74)));
+    });
+    cloudWorld.current.updateWorldMatrix(true,true);
     cards.current.forEach((group,i)=>{
       if(!group)return;
       const photo=galleryPhotos[i%galleryPhotos.length];
@@ -98,12 +109,12 @@ export default function TimelineGallery({ progress,motion,query,onSelect }) {
       const scale=hovered.current===i?1.1:1;
       group.scale.lerp({x:scale,y:scale,z:scale},blend);
     });
-  });
+  },-1);
   return <>
     <mesh position={[0,0,-115]} renderOrder={-100}><planeGeometry args={[360,240]}/><shaderMaterial ref={sky} uniforms={{viewOpacity:{value:1}}} transparent vertexShader={skyVertex} fragmentShader={skyFragment} depthWrite={false} toneMapped={false}/></mesh>
     <group ref={cloudWorld} name="cloud-photo-world">
       <Clouds texture="/images/journey/cloud.png" material={MeshBasicMaterial} limit={small?150:250} frustumCulled={false}>
-        {banks.map((bank,i)=><Cloud key={i} position={bank.p} bounds={bank.bounds} volume={bank.volume} color={bank.color} opacity={bank.opacity} seed={bank.seed} segments={small?10:15} growth={.08} speed={motion?.06:0} fade={6} concentrate="inside"/>)}
+        {banks.map((bank,i)=><Cloud key={i} ref={cloud=>{cloudBanks.current[i]=cloud;}} position={bank.p} bounds={bank.bounds} volume={bank.volume} color={bank.color} opacity={bank.opacity} seed={bank.seed} segments={small?10:15} growth={.08} speed={motion?.06:0} fade={6} concentrate="inside"/>)}
       </Clouds>
     </group>
     <group ref={world} name="scattered-photo-world">

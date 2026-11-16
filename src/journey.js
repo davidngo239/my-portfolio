@@ -18,6 +18,7 @@ export function currentScreen(progress) {
 }
 export const projectIndex=value=>Math.max(0,Math.min(WORK_END-WORK_START,Math.round(value-WORK_START)));
 export const timelineIndex = progress => Math.max(0,Math.min(TIMELINE_STOPS-1,Math.round(progress-TIMELINE_START)));
+export const advanceTimelineAutoplay = (progress, seconds) => Math.min(TIMELINE_END, progress + Math.min(seconds, .05) * .16);
 export function wheelStep(state,delta,now) {
   // Momentum belongs to the same gesture until wheel events go quiet.
   if(now-state.lastAt>180){state.total=0;state.blocked=false;}
@@ -49,8 +50,9 @@ export function nextJourneyStop(screen, progress) {
 
 export function workTransitionPose(transition,motion=true) {
   const rest={opacity:1,x:0,z:0,rotationY:0,scale:1};
-  if(!motion||!transition||transition.from!==WORK_START||transition.to!==WORK_START||transition.workFrom===transition.workTo||transition.blend>=1)return rest;
+  if(!transition||transition.from!==WORK_START||transition.to!==WORK_START||transition.workFrom===transition.workTo||transition.blend>=1)return rest;
   const outgoing=transition.blend<.5,phase=outgoing?transition.blend*2:(1-transition.blend)*2;
+  if(!motion)return {...rest,opacity:viewOpacity(phase)};
   const direction=Math.sign(transition.workTo-transition.workFrom)||1;
   return {opacity:viewOpacity(phase),x:(outgoing?-1:1)*direction*phase*1.2,z:-phase*2.2,rotationY:(outgoing?-1:1)*direction*phase*.15,scale:1-phase*.06};
 }

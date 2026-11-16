@@ -1,5 +1,5 @@
 import { useCallback,useEffect, useRef, useState } from 'react';
-import { clampJourney,currentScreen,transitionOffset,projectIndex,timelineIndex,wheelStep,JOURNEY_LAST,viewOpacity,workTransitionPose,WORK_START,swipeStep } from './journey';
+import { advanceTimelineAutoplay,clampJourney,currentScreen,transitionOffset,projectIndex,timelineIndex,wheelStep,JOURNEY_LAST,viewOpacity,workTransitionPose,WORK_START,swipeStep,TIMELINE_START,TIMELINE_END } from './journey';
 
 export default function useJourney(workspace, motion,onNavigate) {
   const progress=useRef(0),target=useRef(0);
@@ -11,6 +11,9 @@ export default function useJourney(workspace, motion,onNavigate) {
   },[onNavigate]);
   useEffect(()=>{
     const root=workspace.current,panels=[...root.querySelectorAll('[data-screen]')];
+    const autoplay=root.querySelector('.timeline-autoplay');
+    const hover=window.matchMedia('(hover: hover)');
+    let lastTick=performance.now();
     let frame,renderedValue,renderedScreen,lastScreen=0,lastMemory=0,lastProject=0,touchY=null,touchX=null,touchScroller=null,touchScrollTop=0;
     let tween={from:progress.current,to:progress.current,start:performance.now(),fromScreen:currentScreen(progress.current),toScreen:currentScreen(progress.current)};
     const gesture={lastAt:-Infinity,total:0,blocked:false};
@@ -43,8 +46,14 @@ export default function useJourney(workspace, motion,onNavigate) {
       if(direction)step(direction);
     };
     const tick=now=>{
+      const seconds=Math.max(0,now-lastTick)/1000;
+      lastTick=now;
       if(target.current!==tween.to)tween={from:progress.current,to:target.current,start:now,fromScreen:currentScreen(progress.current),toScreen:currentScreen(target.current)};
-      const t=motion?Math.min(1,(now-tween.start)/820):1,blend=1-(1-t)**3;
+      const t=Math.min(1,(now-tween.start)/(motion?1000:500)),blend=t*t*(3-2*t);
+      const autoAdvance=motion&&t===1&&progress.current===tween.to&&tween.to>=TIMELINE_START&&tween.to<TIMELINE_END&&
+        !document.hidden&&touchY===null&&!autoplay.matches('[aria-pressed="true"],:focus-visible')&&
+        !(hover.matches&&autoplay.matches(':hover'))&&!root.querySelector('dialog[open],.timeline-toolbar :focus');
+      if(autoAdvance)target.current=tween.to=advanceTimelineAutoplay(tween.to,seconds);
       progress.current=tween.from+(tween.to-tween.from)*blend;
       if(t===1)progress.current=tween.to;
       const value=progress.current;
@@ -54,11 +63,25 @@ export default function useJourney(workspace, motion,onNavigate) {
       // Settled views do not need their DOM attributes rewritten on every animation frame.
       if(value!==renderedValue||next!==renderedScreen){
         root.style.setProperty('--journey',Math.min(value,1));root.style.setProperty('--journey-progress',value/JOURNEY_LAST);root.style.setProperty('--portrait-presence',Math.max(0,Math.min(1,2-value)));
-        panels.forEach(panel=>{
+        if(!autoAdvance)panels.forEach(panel=>{
           const offset=transitionOffset(Number(panel.dataset.screen),value,progress.transition),distance=Math.abs(offset);
           panel.style.opacity=String(viewOpacity(offset)*(Number(panel.dataset.screen)===WORK_START?workPose.opacity:1));
-          panel.style.transform=motion?`translate3d(0,${offset*100}svh,${-distance*60}px)`:'none';
+          panel.style.transform=motion?`translate3d(0,${offset*32}svh,${-distance*60}px)`:'none';
           panel.style.visibility=viewOpacity(offset)>.001?'visible':'hidden';
+          if(motion&&next!==0&&next!==lastScreen&&Number(panel.dataset.screen)===next){
+            const textRows=[...panel.querySelectorAll('*')].flatMap(element=>{
+              const style=getComputedStyle(element);
+              if(style.getPropertyValue('--chapter-text-item')!=='1'||!element.getClientRects().length)return [];
+              const top=element.getBoundingClientRect().top;
+              return [{element,top}];
+            }).sort((a,b)=>a.top-b.top);
+            let rowTop=-Infinity,row=-1;
+            const step=Math.min(.12,.95/Math.max(1,textRows.length-1));
+            for(const {element,top} of textRows){
+              if(top-rowTop>12){rowTop=top;row++;}
+              element.style.setProperty('--chapter-row-delay',`${.06+row*step}s`);
+            }
+          }
           panel.inert=Number(panel.dataset.screen)!==next;
           panel.setAttribute('aria-hidden',String(Number(panel.dataset.screen)!==next));
           panel.style.pointerEvents=Number(panel.dataset.screen)===next?'auto':'none';

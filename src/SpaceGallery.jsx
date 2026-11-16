@@ -22,11 +22,12 @@ export default function SpaceGallery({ images,motion,onSelect }) {
     };
     const end=e=>{if(!drag.current||(e?.pointerId!==undefined&&e.pointerId!==drag.current.id))return;drag.current=null;document.body.style.cursor='';};
     const wheel=e=>{
-      if(e.ctrlKey||Math.abs(e.deltaX)<=Math.abs(e.deltaY)||!root.current.parent.parent.visible||e.target.closest(sceneUiSelector))return;
+      if(e.ctrlKey||!root.current.parent.parent.visible||e.target.closest(sceneUiSelector))return;
       const rect=workspace.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2);raycaster.setFromCamera(pointer,camera);
       if(!filterSceneHits(raycaster.intersectObject(root.current,true),{current:2}).length)return;
       e.preventDefault();e.stopImmediatePropagation();
-      target.current+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?rect.width:1)*.0035;
+      const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+      target.current+=delta*(e.deltaMode===1?16:e.deltaMode===2?rect.height:1)*.0035;
     };
     const key=e=>{
       if(!root.current.parent.parent.visible||e.target.closest('button,a,input,textarea,select,dialog'))return;

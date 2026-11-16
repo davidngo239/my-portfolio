@@ -4,19 +4,31 @@ const CredentialCarousel=lazy(()=>import('./CredentialCarousel'));
 const TimelineGallery=lazy(()=>import('./TimelineGallery'));
 const ProjectExhibit=lazy(()=>import('./ProjectExhibit'));
 import { transitionOffset,viewOpacity,CREDENTIAL_SCREEN,TIMELINE_START,workTransitionPose } from './journey';
-import { mobileExhibitLayout,isCompactViewport } from './mobile-layout';
+import { readExhibitSlot,isCompactViewport } from './mobile-layout';
 
 export default function ChapterScenes({ progress,motion,galleryQuery,onPhotoSelect,selectedProject,onCredentialSelect,credentialPosition,onCredentialPosition }) {
   const {size,viewport,camera,gl}=useThree(),small=isCompactViewport(size.width,size.height);
-  const workspaceStyle=getComputedStyle(gl.domElement.closest('.workspace'));
-  const safeTop=parseFloat(workspaceStyle.getPropertyValue('--safe-top'))||0,safeBottom=parseFloat(workspaceStyle.getPropertyValue('--safe-bottom'))||0;
-  const mobile=mobileExhibitLayout(size.width,size.height,safeTop,safeBottom);
+  const [slots,setSlots]=useState({});
   useLayoutEffect(()=>{
     const root=gl.domElement.closest('.workspace');
-    if(!root)return;
-    const layout=mobileExhibitLayout(size.width,size.height,safeTop,safeBottom);
-    for(const [name,value] of Object.entries({'--work-art-top':layout.workTop,'--work-art-height':layout.workHeight,'--certificate-bottom':layout.certificateBottom}))root.style.setProperty(name,value+'px');
-  },[size.width,size.height,gl,safeTop,safeBottom]);
+    if(!root||!small)return;
+    const work=root.querySelector('.project-art-slot');
+    const credential=root.querySelector('.credential-art-slot');
+    const measure=()=>setSlots({work:readExhibitSlot(work,root),credential:readExhibitSlot(credential,root)});
+    measure();
+    const observer=new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(work);
+    observer.observe(credential);
+    return()=>observer.disconnect();
+  },[gl,small,selectedProject]);
+  const credentialSlot=small?slots.credential:null;
+  const credentialX=credentialSlot?((credentialSlot.left+credentialSlot.width/2)/size.width-.5)*viewport.width:2.2;
+  const credentialY=credentialSlot?(.5-(credentialSlot.top+credentialSlot.height/2)/size.height)*viewport.height:0;
+  const credentialScale=credentialSlot?Math.min(
+    viewport.width*credentialSlot.width/size.width/8,
+    viewport.height*credentialSlot.height/size.height/5.4,
+  ):.9;
   const [loaded,setLoaded]=useState([]);
   const opacityCache=useRef({}),roots=useRef({}),project=useRef(),certs=useRef();
   useEffect(()=>{delete opacityCache.current[2];},[selectedProject,size.width,size.height]);
@@ -47,11 +59,11 @@ export default function ChapterScenes({ progress,motion,galleryQuery,onPhotoSele
   });
   return <>
     <group ref={g=>{roots.current[2]=g;}} name="project-scene" userData={{interactionScreen:2}}><group ref={project}>
-      {loaded.includes(2)&&<Suspense fallback={null}><ProjectExhibit selectedProject={selectedProject} motion={motion} onPhotoSelect={onPhotoSelect} onLoad={()=>{delete opacityCache.current[2];}}/></Suspense>}
+      {loaded.includes(2)&&<Suspense fallback={null}><ProjectExhibit selectedProject={selectedProject} motion={motion} small={small} slot={slots.work} onPhotoSelect={onPhotoSelect} onLoad={()=>{delete opacityCache.current[2];}}/></Suspense>}
     </group></group>
     <group ref={g=>{roots.current[TIMELINE_START]=g;}} name="photo-timeline-scene" userData={{interactionScreen:TIMELINE_START}}>
       {loaded.includes(TIMELINE_START)&&<Suspense fallback={null}><TimelineGallery progress={progress} motion={motion} query={galleryQuery} onSelect={onPhotoSelect}/></Suspense>}
     </group>
-    <group ref={g=>{roots.current[CREDENTIAL_SCREEN]=g;}} name="credentials-scene" userData={{interactionScreen:CREDENTIAL_SCREEN}}><group ref={certs} position={[small?0:2.2,small?(.5-mobile.certificateCenter/size.height)*viewport.height:0,0]} scale={small?mobile.certificateScale:.9}>{loaded.includes(CREDENTIAL_SCREEN)&&<Suspense fallback={null}><CredentialCarousel position={credentialPosition} onPosition={onCredentialPosition} onSelect={onCredentialSelect} progress={progress} motion={motion}/></Suspense>}</group></group>
+    <group ref={g=>{roots.current[CREDENTIAL_SCREEN]=g;}} name="credentials-scene" userData={{interactionScreen:CREDENTIAL_SCREEN}}><group ref={certs} visible={!small||Boolean(credentialSlot)} position={[credentialX,credentialY,0]} scale={credentialScale}>{loaded.includes(CREDENTIAL_SCREEN)&&<Suspense fallback={null}><CredentialCarousel position={credentialPosition} onPosition={onCredentialPosition} onSelect={onCredentialSelect} progress={progress} motion={motion}/></Suspense>}</group></group>
   </>;
 }

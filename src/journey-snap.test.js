@@ -1,6 +1,6 @@
 import { WORK_PHOTO_COUNT,workOrbitPose } from './work-orbit.js';
 import { credentialOffset,credentialTarget,credentialPose,credentialTransitionPose } from './credential-carousel.js';
-import { mobileExhibitLayout,isCompactViewport } from './mobile-layout.js';
+import { readExhibitSlot,isCompactViewport } from './mobile-layout.js';
 import { swipeStep } from './journey.js';
 import { existsSync } from 'node:fs';
 import { documentProjection,documentCssTransform } from './document-framing.js';
@@ -10,7 +10,7 @@ import { automationGraph } from './work-network.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { wheelStep,transitionOffset,viewOpacity,CREDENTIAL_SCREEN,TIMELINE_STOPS,workTransitionPose } from './journey.js';
-import { galleryLayout,GALLERY_CARD_COUNT } from './timeline-layout.js';
+import { galleryCloudDepth,galleryLayout,GALLERY_CARD_COUNT } from './timeline-layout.js';
 import { galleryPhotos } from './personal-content.js';
 import { credentialExhibits } from './credential-art.js';
 test('one wheel gesture produces one complete step even with trackpad momentum',()=>{
@@ -48,6 +48,17 @@ test('extended cloud gallery has local variety and photographs throughout the jo
     for(let stop=0;stop<TIMELINE_STOPS;stop++)assert.ok(cards.filter(c=>c.z-stop*12<7.5&&c.z-stop*12>-125).length>10);
     assert.ok(cards.some(c=>c.x<0)&&cards.some(c=>c.x>0));
   }
+});
+
+test('cloud layers continue travelling through every Loved stop and recycle at the far edge',()=>{
+  for(const [lane,base] of [-24,-7,-80].entries()){
+    const depths=Array.from({length:TIMELINE_STOPS},(_,stop)=>galleryCloudDepth(base,stop,lane));
+    assert.equal(depths[0],base);
+    assert.ok(depths.every(depth=>depth>=-92&&depth<34));
+    assert.equal(new Set(depths).size,TIMELINE_STOPS);
+    assert.ok(depths.some((depth,stop)=>stop>0&&depth>depths[stop-1]));
+  }
+  assert.ok(galleryCloudDepth(-24,1,0)>galleryCloudDepth(-24,1,1));
 });
 
 test('milestones use seven distinct supplied photographs and document bounds',()=>{
@@ -135,18 +146,19 @@ test('work transitions fade out and in while travelling in opposite directions',
  t.blend=.75;const incoming=workTransitionPose(t);assert.equal(incoming.opacity,out.opacity);assert.ok(incoming.x>0);
  t.blend=1;assert.deepEqual(workTransitionPose(t),{opacity:1,x:0,z:0,rotationY:0,scale:1});
  t.blend=.25;assert.equal(workTransitionPose({...t,workFrom:1,workTo:0}).x,-out.x);
- assert.equal(workTransitionPose(t,false).opacity,1);
+ assert.deepEqual(workTransitionPose(t,false),{opacity:out.opacity,x:0,z:0,rotationY:0,scale:1});
 });
 
-test('mobile exhibits leave room for copy and controls across phone and tablet sizes',()=>{
- for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024]]){
-   const layout=mobileExhibitLayout(width,height);
-   assert.ok(layout.workWidth<=width*.86+1e-6);
-   assert.ok(layout.workTop>=218);
-   assert.ok(layout.workTop+layout.workHeight+104<=height-128);
-   assert.ok(layout.certificateBottom+12+88<=height-128);
-   assert.ok(layout.certificateScale>0&&layout.certificateScale<=.4);
- }
+test('compact exhibits use their measured slot through all positioned ancestors',()=>{
+ const workspace={offsetTop:600};
+ const panel={offsetTop:0,offsetLeft:0,offsetParent:workspace};
+ const story={offsetTop:116,offsetLeft:21,offsetParent:panel};
+ const slot={offsetTop:83,offsetLeft:0,offsetWidth:292,offsetHeight:155,offsetParent:story};
+ assert.deepEqual(readExhibitSlot(slot,workspace),{top:199,left:21,width:292,height:155});
+ story.offsetTop+=32;
+ slot.offsetHeight-=32;
+ assert.deepEqual(readExhibitSlot(slot,workspace),{top:231,left:21,width:292,height:123});
+ assert.equal(readExhibitSlot({...slot,offsetHeight:0},workspace),null);
 });
 test('chapter swipes require a deliberate vertical gesture, preserving horizontal gallery drags',()=>{
  assert.equal(swipeStep(0,90),1);assert.equal(swipeStep(10,-90),-1);
@@ -159,17 +171,12 @@ test('tablet portrait and phone landscape use the same layout decision throughou
  assert.equal(isCompactViewport(390,844),true);
  assert.equal(isCompactViewport(844,390),false);
  assert.equal(isCompactViewport(667,375),false);
+ assert.equal(isCompactViewport(1000,780),true);
+ assert.equal(isCompactViewport(1023,1024),true);
+ assert.equal(isCompactViewport(1024,1024),false);
  assert.equal(isCompactViewport(1024,768),false);
 });
 
-test('notch and home-indicator insets keep exhibit copy above the transport',()=>{
- for(const [width,height,top,bottom] of [[375,667,44,34],[390,844,47,34],[430,932,59,34]]){
-   const layout=mobileExhibitLayout(width,height,top,bottom);
-   assert.ok(layout.workTop>=218+top);
-   assert.ok(layout.workTop+layout.workHeight+104<=height-128-bottom);
-   assert.ok(layout.certificateBottom+100<=height-128-bottom);
- }
-});
 
 test('credential carousel wraps indefinitely in either direction and selects the nearest matching document',()=>{
  const count=7;

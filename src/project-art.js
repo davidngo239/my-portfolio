@@ -12,7 +12,7 @@ export function artwork(logo, ai) {
   c.strokeStyle=ai?'#7bcbd344':'#e4bd7444';c.strokeRect(30,30,964,580);
   c.fillStyle=ai?'#a6dfe3':'#ddc4a3';c.font='18px sans-serif';c.fillText(ai?'02 / IN DEVELOPMENT':'01 / PERSONAL PLATFORM',65,85);
   if(ai){
-    c.fillStyle='#eff6f6';c.font='600 58px sans-serif';c.fillText('AI AUTOMATION',65,185);
+    c.fillStyle='#eff6f6';c.font='600 58px sans-serif';c.fillText('AGI AGENTS',65,185);
     c.fillStyle='#8cb3c0';c.font='21px sans-serif';c.fillText('Intelligence, connected to action.',67,230);
     const nodes=[{x:70,label:'DATA'},{x:422,label:'AGENT'},{x:774,label:'ACTION'}];
     c.strokeStyle='#86d9d9';c.lineWidth=2;c.shadowBlur=16;c.shadowColor='#71cddd';
