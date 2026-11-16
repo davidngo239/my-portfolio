@@ -10,6 +10,10 @@ export default function SceneCanvas({ workspace,...props }) {
       filter:hits=>filterSceneHits(hits,props.scroll),
       compute:(event,state)=>{
         const {left,top,width,height}=state.gl.domElement.getBoundingClientRect();
+        if(width<=0||height<=0||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY)){
+          state.raycaster.camera=null;
+          return;
+        }
         state.pointer.set((event.clientX-left)/width*2-1,1-(event.clientY-top)/height*2);
         state.raycaster.setFromCamera(state.pointer,state.camera);
         if(event.target instanceof Element&&event.target.closest(sceneUiSelector))state.raycaster.camera=null;
