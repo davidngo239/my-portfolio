@@ -8,5 +8,7 @@ assets-source/*
 public/audio/my-heart.mp3
 
 public/audio/*.mp3
+!public/audio/vien-da-nho.mp3
+!public/audio/tim-em.mp3
 
 .cv-inspection/

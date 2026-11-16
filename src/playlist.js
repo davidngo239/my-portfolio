@@ -1,7 +1,6 @@
 export const playlist = [
-  {title:'Chill Wave',artist:'Kevin MacLeod',src:'/audio/chill-wave.mp3'},
-  {title:'Cipher',artist:'Kevin MacLeod',src:'/audio/cipher.mp3'},
-  {title:'Dream Culture',artist:'Kevin MacLeod',src:'/audio/dream-culture.mp3'},
+  {title:'Viên Đá Nhỏ',artist:'F47 Cover x Ân Nhi · Chạm Music Box',src:'/audio/vien-da-nho.mp3'},
+  {title:'Tìm Em',artist:'F47 Cover x Trịnh Đình Quang · Chạm Music Box',src:'/audio/tim-em.mp3'},
 ];
 export function nextTrack(current, direction) {
   return (current + direction + playlist.length) % playlist.length;
