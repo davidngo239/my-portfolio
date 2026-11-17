@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './style.css';
 import './mobile.css';
 import AudioPlayer from './AudioPlayer';
+import VisitorCount from './VisitorCount';
 import Icon from './Icon';
 import ProfileView from './ProfileView';
 import { profile } from './personal-content';
@@ -93,6 +94,7 @@ function App() {
     {photo&&<ModalDialog className="photo-lightbox" label={photo.title} closeLabel="Close photograph" closeContent={<Icon name="x" size={22}/>} onDismiss={()=>setPhoto(null)}><img src={photo.image} alt={photo.title}/><h3>{photo.title}</h3><p>{photo.caption||'Sample photograph · personal images to follow.'}</p></ModalDialog>}
     {credential&&<ModalDialog className="credential-lightbox" label={credential.title} closeLabel="Close credential" closeContent={<Icon name="x" size={22}/>} onDismiss={()=>setCredential(null)}><CredentialDocument key={credential.image} item={credential}/><div><span>{credential.type.toUpperCase()}</span><h3>{credential.title}</h3><p>{credential.issuer}<br/>{credential.year}{credential.note&&<><br/>{credential.note}</>}</p></div></ModalDialog>}
     <AudioPlayer ref={musicPlayer} motion={motion} background={musicBackground}/>
+    <VisitorCount/>
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

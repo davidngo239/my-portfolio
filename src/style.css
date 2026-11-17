@@ -783,3 +783,6 @@ header .brand-wordmark,.studio-dock button,.cv-link>span {transition:color .35s}
 
 .credential-preview-actions button[aria-pressed=true] {color:#fff0c1;border-color:#f2cf88;background:linear-gradient(90deg,#d7b87718,transparent)}
 .credential-carousel-help {position:fixed;left:45%;right:7%;bottom:16%;text-align:center;font:10px/1.6 'Space Grotesk',sans-serif;letter-spacing:2px;color:#e1c797;pointer-events:none}
+
+.visitor-count {position:absolute;z-index:8;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));color:#b9afca;opacity:.45;font:8px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.timeline-active .visitor-count {color:#514951}

@@ -53,3 +53,11 @@ Open **http://127.0.0.1:5173**. Requires Node.js **22.12+**.
 Music files in `public/audio/` are excluded from Git; supply the files referenced in the playlist. Attribution is kept in [`CREDITS.txt`](public/audio/CREDITS.txt). Browser policies may require interaction before audio plays.
 
 Loved is temporarily hidden; its code and content are preserved.
+
+## Visitor count
+
+The small counter at the lower right shows unique browsers for the current domain, starting when the backend is deployed. A random UUID in `localStorage` identifies a browser; refreshes and repeat visits reuse it. Clearing storage, private browsing or another device counts separately. If storage is blocked, the total is read without registering a visitor. This is an estimate, not a count of identifiable people or currently online users.
+
+The default endpoint is `https://api.anhdevcapital.com/www/visitors`. Set `VITE_VISITORS_API_URL` at build time to use another backend, for example `http://localhost:3000/www/visitors`. Deploy the accompanying `www-api` change first; an unavailable API hides the counter. Only a small, muted number appears in the bottom-right corner. There is no polling, and the number updates on the next page load.
+
+`www-api` stores one document per domain/browser in MongoDB's `SiteVisitors` collection, using a SHA-256 `_id` for atomic deduplication. The count comes from these records, avoiding a separate counter that could drift. The visitor feature does not store IP addresses or user agents. Domain comes from an allowed request `Origin`, and each hostname (including `www` and other subdomains) is counted separately. See the backend's `docs/visitors.md` for configuration and the API contract.
