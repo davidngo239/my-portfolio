@@ -19,7 +19,7 @@
   .workspace header {height:var(--content-top);padding:var(--safe-top) var(--page-gutter) 56px var(--page-gutter);background:linear-gradient(#0b0812ef,#0b0812a8 80%,transparent)}
   .timeline-active header {background:linear-gradient(#e2dce4f5,#e2dce4c9 80%,transparent)}
   .studio-dock {position:absolute;top:calc(var(--dock-top) + var(--safe-top));inset-inline:var(--page-gutter) var(--page-gutter);height:48px;transform:none;padding:0;display:flex;justify-content:space-between;gap:clamp(4px,1.1vi,10px)}
-  .studio-dock button {flex:0 1 auto;min-height:44px;min-width:0;font-size:clamp(9px,2.65vi,14px);padding:8px 0}
+  .studio-dock button {flex:0 1 auto;min-height:44px;min-width:0;font-size:clamp(12px,3.2vi,15px);padding:8px 0}
   .studio-dock button.active::after {bottom:2px}
   .cv-link {min-width:64px;min-height:44px}
   .workspace header .brand {min-width:0;font-size:clamp(18px,5.2vi,25px)}
@@ -40,27 +40,27 @@
   .sculpture-intro.intro {inset:auto var(--page-gutter) var(--content-bottom) var(--page-gutter);height:auto;display:flex;flex-direction:column;transform:none}
   .sculpture-intro .hero-message {margin:0}
   .hero-3d-stage {height:clamp(60px,calc(var(--viewport-height)*.18),210px)}
-  .sculpture-intro .sculpture-description {font-size:clamp(13px,3.7vi,20px);line-height:1.5;margin:8px 0!important}
-  .sculpture-intro .studio-bio {margin:0 auto 8px}
+  .sculpture-intro .sculpture-description {font-size:clamp(16px,4vi,20px);line-height:1.5;margin:8px 0!important}
+  .sculpture-intro .studio-bio {font-size:15px;line-height:1.6;margin:0 auto 12px}
   .sculpture-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,5vi,24px);margin-top:clamp(8px,2dvh,20px)}
-  .sculpture-actions button {min-height:44px;font-size:clamp(12px,3vi,16px);padding:8px 0;gap:12px}
+  .sculpture-actions button {min-height:44px;font-size:clamp(14px,3.6vi,16px);padding:8px 0;gap:12px}
   .portrait-stage {left:0;top:var(--content-top);bottom:auto;width:100%;height:min(calc(var(--viewport-height)*.6),calc(var(--viewport-height) - var(--content-top) - var(--content-bottom)))}
   .portrait-sample {height:100%;bottom:0;object-fit:contain}
   .journey-workspace .personal-profile {inset:var(--content-top) var(--page-gutter) var(--content-bottom) var(--page-gutter)}
   .personal-profile .profile-scroll {height:100%;display:grid;align-content:safe center;overflow:auto}
-  .personal-profile-layout {grid-template-columns:minmax(0,1fr);gap:clamp(8px,2dvh,20px);width:auto}
-  .personal-profile-identity h2 {font-size:clamp(26px,7vi,52px);margin:8px 0;letter-spacing:-.045em}
+  .personal-profile-layout {grid-template-columns:minmax(0,1fr);gap:24px;width:auto}
+  .personal-profile-identity h2 {font-size:clamp(34px,8.5vi,52px);margin:8px 0;letter-spacing:-.045em}
   .personal-profile-identity h2 br {display:none}
   .personal-profile-identity h2 em {margin-left:8px}
   .personal-profile-experience strong {font-size:52px;letter-spacing:-3px}
   .personal-profile-experience>p>span {font-size:17px}
-  .personal-profile-title {font-size:14px;line-height:1.4;margin-bottom:8px}
-  .personal-profile-description {font-size:12px;line-height:1.5}
-  .personal-profile-pair {margin:12px 0;padding:12px 0;gap:16px}
-  .personal-profile-pair p {font-size:12px;line-height:1.5}
+  .personal-profile-title {font-size:17px;line-height:1.45;margin-bottom:12px}
+  .personal-profile-description {font-size:15px;line-height:1.6;margin-bottom:0}
+  .personal-profile-pair {margin:20px 0;padding:20px 0;gap:20px}
+  .personal-profile-pair p {font-size:15px;line-height:1.55}
   .personal-profile-pair .mobile-full-copy {display:none}
   .personal-profile-pair .mobile-short-copy {display:inline}
-  .personal-profile-outlook p {font-size:19px;line-height:1.4;margin-top:6px}
+  .personal-profile-outlook p {font-size:22px;line-height:1.4;margin-top:8px}
   .profile-background-button {min-height:44px;font-size:12px;margin-top:4px}
   .project-story {
     inset:var(--content-top) var(--page-gutter) var(--content-bottom) var(--page-gutter);width:auto;
@@ -69,16 +69,16 @@
     gap:clamp(4px,1dvh,10px);pointer-events:none;
   }
   .work-2 .project-story {bottom:calc(var(--content-bottom) + clamp(52px,9vi,84px))}
-  .project-story h2 {font-size:clamp(27px,6vi,52px);line-height:1.1;letter-spacing:-.045em;margin:0}
-  .project-discipline {max-width:none;font-size:clamp(9px,2vi,12px);line-height:1.5}
+  .project-story h2 {font-size:clamp(34px,8.5vi,52px);line-height:1.1;letter-spacing:-.045em;margin:0}
+  .project-discipline {max-width:none;font-size:13px;line-height:1.5}
   .project-art-slot,.credential-art-slot {display:block;min-height:0}
   .project-summary {position:static;min-width:0}
   .project-summary .mobile-full-copy,.space-t-journey {display:none}
   .project-summary .mobile-short-copy {display:inline}
-  .project-summary>p {position:static;max-width:62ch;font-size:clamp(12px,2.4vi,16px);line-height:1.5;margin:0}
+  .project-summary>p {position:static;max-width:62ch;font-size:clamp(15px,3.8vi,17px);line-height:1.6;margin:0}
   .project-destinations {position:static;display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
-  .project-destinations a,.project-destinations .professional-work-button {pointer-events:auto;min-height:44px;display:inline-flex;align-items:center;font-size:12px;padding:8px 0;line-height:1.4}
-  .project-destinations>span {font-size:12px;line-height:1.5}
+  .project-destinations a,.project-destinations .professional-work-button {pointer-events:auto;min-height:44px;display:inline-flex;align-items:center;font-size:15px;padding:8px 0;line-height:1.4}
+  .project-destinations>span {font-size:13px;line-height:1.5}
   .project-image-help {display:none}
   .project-portfolio-note {inset-inline:var(--page-gutter) var(--page-gutter);bottom:var(--content-bottom)}
   .project-portfolio-note strong {font-size:clamp(30px,6vi,56px)}
@@ -100,28 +100,39 @@
     grid-template-rows:auto auto auto minmax(40px,1fr) auto minmax(48px,min(19dvh,160px));
     gap:clamp(4px,1dvh,10px);
   }
-  .honor-view .credentials-content h2 {font-size:clamp(26px,5.5vi,48px);line-height:1.15;margin:0}
-  .honor-view .credentials-content .chapter-intro {font-size:12px;line-height:1.6;max-width:100%;margin:0}
+  .honor-view .credentials-content h2 {font-size:clamp(34px,8.5vi,48px);line-height:1.15;margin:0}
+  .honor-view .credentials-content .chapter-intro {font-size:15px;line-height:1.6;max-width:100%;margin:0}
   .honor-view .credential-carousel-help {position:static}
   .honor-view .credential-preview-actions {position:static;margin:0;max-height:none;min-height:0;padding:0 6px 2px 0;overflow:auto;overscroll-behavior:contain}
   .honor-view .credential-preview-actions button {min-height:48px;padding:10px 0;gap:10px}
-  .credential-preview-actions button b {font-size:12px;line-height:1.45;max-width:none}
-  .credential-preview-actions small {font-size:9px}
+  .credential-preview-actions button b {font-size:14px;line-height:1.45;max-width:none}
+  .credential-preview-actions small {font-size:12px}
   .connect-screen {inset:var(--content-top) var(--page-gutter) var(--content-bottom) var(--page-gutter);display:block;padding:0 4px 24px 0;scroll-padding-block:20px;overscroll-behavior:contain}
-  .connect-identity h2 {font-size:clamp(28px,6vi,48px)}
+  .connect-identity h2 {font-size:clamp(34px,8.5vi,48px)}
   .connect-email {gap:8px;flex-wrap:wrap}
   .connect-email>a {font-size:clamp(14px,4vw,18px);min-width:0;overflow-wrap:anywhere}
   .connect-email button {min-width:44px;min-height:44px;font-size:12px}
-  .connect-location {font-size:10px;letter-spacing:.3px;line-height:1.6}
+  .connect-location {font-size:12px;letter-spacing:.3px;line-height:1.6}
   .connect-phone {min-height:44px;display:flex;align-items:center;margin-bottom:8px}
   .connect-socials a {min-height:64px}
-  .connect-socials b {font-size:14px}.connect-socials small {font-size:11px}
+  .connect-socials b {font-size:16px}.connect-socials small {font-size:13px}
   .connect-form-row {grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:20px}
-  .connect-form label {font-size:12px}
+  .connect-form label {font-size:14px}
   .connect-form input,.connect-form textarea {font-size:16px;min-height:44px;scroll-margin-block:20px}
   .connect-form textarea {min-height:100px}
   .connect-submit {flex-wrap:wrap;gap:12px}
-  .connect-submit button {min-height:48px;font-size:14px}
+  .connect-submit button {min-height:48px;font-size:16px}
+  .chapter-eyebrow,.personal-profile-alias,.personal-note-label {font-size:12px;line-height:1.5;letter-spacing:1px}
+  .personal-profile-experience>div {font-size:15px;line-height:1.6}
+  .personal-profile-pair small {font-size:12px;color:#c2b6b7}
+  .honor-view .credential-carousel-help {font-size:12px;letter-spacing:1px}
+  .connect-identity>p {font-size:16px;line-height:1.65;margin:16px 0}
+  .connect-form {padding-top:24px;gap:24px}
+  .connect-form-heading {font-size:12px;letter-spacing:1px}
+  .connect-form label>small,.connect-submit>span,.connect-status {font-size:13px;line-height:1.6}
+  .connect-form input::placeholder,.connect-form textarea::placeholder {color:#aaa0b8}
+  .background-dialog>p,.background-columns p,.work-archive-grid p,.credential-lightbox p {font-size:15px;line-height:1.65}
+  .background-columns article span,.work-archive-grid a,.photo-lightbox p {font-size:13px}
   .workspace .animated-dialog {
     --dialog-gutter:max(12px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
     --dialog-bottom:calc(var(--safe-bottom) + 12px);
@@ -163,32 +174,34 @@
   .journey-workspace .scroll-cue {right:auto;left:4%;bottom:22px;transform:none;min-height:44px;font-size:9px}
   .music-player {right:4%;bottom:22px}
   .sculpture-intro.intro {left:52%;right:var(--page-gutter);top:var(--content-top);bottom:var(--content-bottom);height:auto}
-  .hero-3d-stage {height:clamp(54px,26dvh,110px)}.sculpture-intro .sculpture-description {font-size:14px;margin:4px 0 8px!important}
-  .sculpture-actions button {font-size:12px;min-height:44px}
+  .hero-3d-stage {height:clamp(54px,20dvh,90px)}.sculpture-intro .sculpture-description {font-size:14px;margin:4px 0 8px!important}
+  .sculpture-intro .studio-bio {font-size:14px;line-height:1.45;margin-bottom:4px}
+  .sculpture-actions {margin-top:0}
+  .sculpture-actions button {font-size:14px;min-height:44px}
   .portrait-stage {top:60px;left:2%;width:48%;height:auto;bottom:0}
   .journey-workspace .personal-profile {inset:var(--content-top) var(--page-gutter) var(--content-bottom)}
   .personal-profile-heading {display:none}
   .personal-profile-layout {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,5vi,48px)}
-  .personal-profile-alias {font-size:8px}.personal-profile-identity h2 {font-size:34px;margin:8px 0;letter-spacing:-1.5px}
+  .personal-profile-alias {font-size:11px}.personal-profile-identity h2 {font-size:34px;margin:8px 0;letter-spacing:-1.5px}
   .personal-profile-title {font-size:13px;margin-bottom:8px}.personal-profile-description {font-size:12px;line-height:1.5}
   .personal-profile-contact,.personal-profile-experience>div,.personal-profile-pair h3,.personal-profile-outlook>.personal-note-label {display:none}
   .personal-profile-experience>p {margin:4px 0;gap:14px}.personal-profile-experience strong {font-size:32px}.personal-profile-experience>p>span {font-size:14px}
-  .personal-note-label {font-size:8px;letter-spacing:.6px}
-  .personal-profile-pair {margin:8px 0;padding:8px 0;gap:12px}.personal-profile-pair p {font-size:11px;line-height:1.4}.personal-profile-pair small {font-size:9px}
+  .personal-note-label {font-size:11px;letter-spacing:.6px}
+  .personal-profile-pair {margin:8px 0;padding:8px 0;gap:12px}.personal-profile-pair p {font-size:13px;line-height:1.5}.personal-profile-pair small {font-size:12px}
   .personal-profile-outlook p {font-size:14px;line-height:1.4;margin:0}.personal-profile-outlook br {display:none}
   .profile-background-button {min-height:44px;margin:0;font-size:11px}
   .project-story {inset:var(--content-top) 57% var(--content-bottom) var(--page-gutter);width:auto;display:block}
   .work-2 .project-story {bottom:var(--content-bottom)}
   .project-art-slot,.credential-art-slot {display:none}
-  .project-story h2 {font-size:30px;letter-spacing:-1.5px;margin:10px 0}.project-discipline {font-size:9px}
+  .project-story h2 {font-size:30px;letter-spacing:-1.5px;margin:10px 0}.project-discipline {font-size:12px}
   .project-summary .mobile-full-copy {display:none}
   .project-summary .mobile-short-copy {display:inline}
-  .project-summary {position:static}.project-summary>p {position:static;font-size:12px;line-height:1.5;margin:12px 0 4px}
+  .project-summary {position:static}.project-summary>p {position:static;font-size:14px;line-height:1.5;margin:12px 0 4px}
   .project-destinations {position:static;gap:12px;margin:0;flex-wrap:wrap}.project-destinations a,.project-destinations .professional-work-button {min-height:44px;font-size:11px;padding:8px 0}
   .project-image-help {display:none}
   .honor-view .credentials-content {inset:var(--content-top) 57% var(--content-bottom) var(--page-gutter);width:auto;display:block}
   .honor-view .credentials-content h2 {font-size:26px;margin:8px 0}.honor-view .credentials-content .chapter-intro {display:none}
-  .honor-view .credential-preview-actions {margin:8px 0 0;max-height:calc(100dvh - 245px);overflow:auto}.credential-preview-actions button {min-height:44px;padding:8px 0}.credential-preview-actions button b {font-size:11px}
+  .honor-view .credential-preview-actions {margin:8px 0 0;max-height:calc(100dvh - 245px);overflow:auto}.credential-preview-actions button {min-height:44px;padding:8px 0}.credential-preview-actions button b {font-size:13px}
   .connect-screen {inset:var(--content-top) var(--page-gutter) var(--content-bottom);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,5vi,48px)}.connect-identity h2 {font-size:28px;margin:8px 0}.connect-identity>p {font-size:12px}
   .connect-email>a {font-size:14px}.connect-form input,.connect-form textarea {font-size:16px}.connect-form-row {grid-template-columns:1fr}
   .timeline-toolbar {top:88px;left:5%;width:60%}.timeline-toolbar :is(input,.timeline-search-title) {font-size:22px}.timeline-toolbar input {min-height:44px}.timeline-depth-status {top:146px}
