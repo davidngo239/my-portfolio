@@ -9,7 +9,7 @@ export const socialLinks=[
   {name:'Website',handle:'anhdevcapital.com',url:'https://anhdevcapital.com/'},
 ];
 // Public browser configuration reused from cv.anhdevcapital.com; not an API secret.
-export const emailService={service_id:'service_lkqgi5a',template_id:'template_2vnop2l',user_id:'9XqmkJ1n8PhoB3gYI'};
+export const emailService={service_id:'service_uj6sp5f',template_id:'template_2vnop2l',user_id:'9XqmkJ1n8PhoB3gYI'};
 export function contactPayload({name,email,phone='',subject='',message}) {
   const from_name=name.trim(),from_email=email.trim(),body=message.trim();
   if(!from_name||from_name.length>100||!/^\S+@\S+\.\S+$/.test(from_email)||from_email.length>254||!body||body.length>1800||subject.length>160||phone.length>40)throw new Error('Please check your name, email and message.');

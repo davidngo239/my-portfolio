@@ -106,7 +106,7 @@ test('AI exhibit graph is finite, connected and stable between visits',()=>{
 
 test('contact payload preserves the CV service, fixed recipient and all visitor fields',()=>{
  const payload=contactPayload({name:' A & B ',email:'visitor@example.com',subject:'Hello & cc=elsewhere@example.com',message:'Line one\nLine two + tiếng Việt',phone:'+84 123456789',to_email:'attacker@example.com'});
- assert.equal(payload.service_id,'service_lkqgi5a');assert.equal(payload.template_id,'template_2vnop2l');
+ assert.equal(payload.service_id,'service_uj6sp5f');assert.equal(payload.template_id,'template_2vnop2l');
  assert.equal(payload.template_params.to_email,'contact@anhdevcrypto.com');assert.equal(payload.template_params.from_name,'A & B');
  assert.equal(payload.template_params.from_phone,'+84 123456789');assert.match(payload.template_params.message,/Line two \+ tiếng Việt/);
  assert.equal(socialLinks.length,5);assert.ok(socialLinks.every(link=>new URL(link.url).protocol==='https:'));
