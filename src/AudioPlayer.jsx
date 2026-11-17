@@ -19,7 +19,7 @@ export default function AudioPlayer({ motion, background, ref }) {
     const request=++playRequest.current;
     try {
       setError('');
-      if(!graph.current){
+      if(!graph.current&&navigator.userActivation?.hasBeenActive){
         const context=new AudioContext();
         const source=context.createMediaElementSource(audio.current);
         const gain=context.createGain(),analyser=context.createAnalyser();
@@ -27,11 +27,14 @@ export default function AudioPlayer({ motion, background, ref }) {
         source.connect(gain);gain.connect(analyser);analyser.connect(context.destination);
         graph.current={context,gain,analyser};
       }
-      if(graph.current.context.state!=='running'){needsGesture.current=true;setBlocked(true);}
-      await Promise.all([graph.current.context.resume(),audio.current.play()]);
+      audio.current.volume=graph.current?1:volume/100;
+      if(graph.current){
+        if(graph.current.context.state!=='running'){needsGesture.current=true;setBlocked(true);}
+        await Promise.all([graph.current.context.resume(),audio.current.play()]);
+      }else await audio.current.play();
       if(!mounted.current||request!==playRequest.current)return;
       setBlocked(false);
-      needsGesture.current=false;
+      needsGesture.current=!graph.current;
     } catch(e){
       if(!mounted.current||request!==playRequest.current)return;
       if(e.name==='NotAllowedError'||e.name==='AbortError'){needsGesture.current=true;setBlocked(true);}
@@ -42,12 +45,13 @@ export default function AudioPlayer({ motion, background, ref }) {
     mounted.current=true;
     play();
     const unlock=event=>{if(event.target instanceof Element && event.target.closest('.music-player, .music-playlist'))return;if(needsGesture.current)play();};
-    window.addEventListener('pointerdown',unlock,{passive:true});
+    window.addEventListener('click',unlock);
     window.addEventListener('keydown',unlock);
-    return()=>{mounted.current=false;window.removeEventListener('pointerdown',unlock);window.removeEventListener('keydown',unlock);audio.current?.pause();graph.current?.context.close();};
+    return()=>{mounted.current=false;window.removeEventListener('click',unlock);window.removeEventListener('keydown',unlock);audio.current?.pause();graph.current?.context.close();};
   },[]);
   useEffect(()=>{
     if(graph.current)graph.current.gain.gain.setTargetAtTime(volume/100,graph.current.context.currentTime,.03);
+    else if(audio.current)audio.current.volume=volume/100;
   },[volume]);
   useEffect(()=>{
     const element=canvas.current;if(!element)return;
