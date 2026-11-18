@@ -716,7 +716,7 @@ header .brand-wordmark,.studio-dock button,.cv-link>span {transition:color .35s}
 .contact-dialog .connect-form {padding:0}
 .connect-copy-status {font-size:12px;color:#d9cda9}
 @media (width >= 1024px) {
-  .connect-screen {grid-template-columns:minmax(0,640px);gap:20px;align-content:start}
+  .connect-screen {grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
   .connect-identity h2 br {display:none}
 }
 @media(width >= 1024px){.connect-form{gap:14px}.connect-form fieldset{gap:18px}.connect-form textarea{min-height:80px}.connect-form label{gap:8px}}

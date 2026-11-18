@@ -5,6 +5,13 @@ import ModalDialog from './ModalDialog';
 
 export default function ContactScreen() {
   const [noteOpen,setNoteOpen]=useState(false);
+  const [mobile,setMobile]=useState(()=>matchMedia('(width < 1024px)').matches);
+  useEffect(()=>{
+    const viewport=matchMedia('(width < 1024px)');
+    const update=()=>{setMobile(viewport.matches);setNoteOpen(false);};
+    viewport.addEventListener('change',update);
+    return()=>viewport.removeEventListener('change',update);
+  },[]);
   const [status,setStatus]=useState(''),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),sending=useRef(false);
   useEffect(()=>{
     let frame;
@@ -52,13 +59,13 @@ export default function ContactScreen() {
       </div>
       <div className="connect-details">
       <div className="connect-email"><a href={`mailto:${contactEmail}`}>{contactEmail}</a><button type="button" onClick={copy} aria-label="Copy email address">Copy</button></div>
-      {!noteOpen&&status&&<p className="connect-copy-status" role="status">{status}</p>}
+      {mobile&&!noteOpen&&status&&<p className="connect-copy-status" role="status">{status}</p>}
       <span className="connect-location">GO VAP, HO CHI MINH CITY, VIETNAM · UTC+7</span>
       <a className="connect-phone" href={`tel:${contactPhone}`}>{contactPhone}</a>
       <div className="connect-socials" aria-label="Social profiles">{socialLinks.map((social,i)=><a key={social.name} href={social.url} target="_blank" rel="noreferrer"><span className="connect-social-number">0{i+1}</span><b>{social.name}</b><small>{social.handle}</small></a>)}</div>
       </div>
     </div>
-    <button className="connect-note-button" aria-haspopup="dialog" onClick={()=>setNoteOpen(true)}>Send a message <span aria-hidden="true">↗</span></button>
-    {noteOpen&&<ModalDialog className="background-dialog contact-dialog" label="Send a message" closeLabel="Close message form" onDismiss={()=>setNoteOpen(false)}><h3>Send a message.</h3>{form}</ModalDialog>}
+    {!mobile?form:<button className="connect-note-button" aria-haspopup="dialog" onClick={()=>setNoteOpen(true)}>Send a message <span aria-hidden="true">↗</span></button>}
+    {mobile&&noteOpen&&<ModalDialog className="background-dialog contact-dialog" label="Send a message" closeLabel="Close message form" onDismiss={()=>setNoteOpen(false)}><h3>Send a message.</h3>{form}</ModalDialog>}
   </div>;
 }

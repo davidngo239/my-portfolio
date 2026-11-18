@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mascot browser verification</title>
+<style>
+body{margin:0;background:#171320;color:#eee;font:16px sans-serif}main{padding:24px}#platform{position:absolute;left:180px;top:280px;width:220px;height:180px;background:#353044;border:1px solid #ddc7a1;border-radius:3px;padding:16px;box-sizing:border-box}#status{margin:12px 0}#sprite{position:absolute;left:0;top:0;width:64px;height:64px;background:url('/mascot/bii-atlas.svg');transform-origin:center;pointer-events:none}button{padding:10px;margin-right:8px}#chat-test{position:fixed;inset:0;pointer-events:none}
+</style>
+<main><h1>Real engine / original atlas</h1><button id="climb">Climb card</button><button id="remove">Remove platform</button><button id="chat">Test chat retry / streaming</button><p id="status" role="status">Ready</p><div id="platform" data-mascot-platform>DOM card<br/>Hands grip this boundary.</div><div id="sprite" aria-hidden="true"></div></main><div id="chat-test"></div>
+<script type="module" src="./mascot-browser.jsx"></script></html>

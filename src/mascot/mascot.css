@@ -1,0 +1,90 @@
+.mascot-root {position:fixed;inset:0;z-index:30;pointer-events:none;color:#f5f3ff;font:14px/1.5 'DM Sans',sans-serif}
+.mascot-root [hidden] {display:none!important}
+.mascot-root button,.mascot-root input {font:inherit}
+.mascot-root button:focus-visible,.mascot-root input:focus-visible {outline:2px solid #b8e9ff;outline-offset:3px}
+.mascot-body {position:absolute;left:0;top:0;width:64px;height:64px;padding:0;background:none;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform}
+.mascot-body:active {cursor:grabbing}
+.mascot-sprite {display:block;width:64px;height:64px;background-repeat:no-repeat;filter:drop-shadow(0 3px 3px #0007)}
+.mascot-bubble {position:absolute;width:200px;display:flex;align-items:center;background:#f5eddf;color:#211a2c;border:1px solid #dac6a1;border-radius:12px 12px 12px 2px;pointer-events:auto;box-shadow:0 4px 16px #0003;animation:mascot-appear .18s ease-out}
+.mascot-bubble button {padding:10px 6px;background:none;color:inherit;font-size:12px}
+.mascot-bubble button:first-child {display:flex;align-items:center;gap:4px}.mascot-bubble svg {flex-shrink:0}
+.mascot-bubble button:first-child {flex:1}.mascot-bubble button:last-child {font-size:20px}
+.mascot-chat {position:absolute;width:352px;max-width:calc(100vw - 16px);height:440px;max-height:calc(100dvh - 16px);display:flex;flex-direction:column;border:1px solid #ccb3f255;border-radius:16px;background:#15111f;pointer-events:auto;box-shadow:0 12px 40px #0006;overflow:hidden;animation:mascot-appear .18s ease-out}
+.mascot-chat-heading {display:flex;gap:8px;padding:16px;border-bottom:1px solid #ffffff20;align-items:center}.mascot-chat-heading>div {flex:1}.mascot-chat-heading strong {display:block;font-size:13px}.mascot-chat-heading small {display:block;font-size:11px;color:#c7b994}
+.mascot-chat-heading button {min-width:32px;min-height:36px;background:none;font-size:22px;color:#e6dcef}
+.mascot-chat-avatar {width:32px;height:32px;flex-shrink:0;background:url('/mascot/bii-atlas.svg') no-repeat;background-size:auto 32px}
+.mascot-messages {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px;scrollbar-width:thin}
+.mascot-welcome {margin:24px 0;color:#cec4da;font-size:15px}
+.mascot-message {padding:10px 12px;margin:0 20px 12px 0;border-radius:10px;background:#ffffff0c;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.mascot-message.user {margin:0 0 12px 20px;background:#c7a5ed24}.mascot-message span {display:block;color:#d5c29e;font-size:10px;margin-bottom:4px}
+.mascot-chat form {display:flex;gap:8px;padding:12px;border-top:1px solid #ffffff20}.mascot-chat input {flex:1;min-width:0;border:1px solid #ffffff30;background:#0d0b14;border-radius:8px;padding:10px;color:#f5f3ff}.mascot-chat form button {border-radius:8px;background:#ddc7a1;color:#211a2c;padding:8px 12px}.mascot-chat button:disabled {opacity:.45;cursor:default}
+.mascot-error {padding:8px 12px;color:#ffcec5;font-size:12px}.mascot-error button {color:inherit;background:none;text-decoration:underline}
+.mascot-restore {position:absolute;right:12px;bottom:94px;background:#211b2d;color:#e6dcef;border:1px solid #ccb3f255;border-radius:12px;padding:8px 12px;pointer-events:auto;font-size:12px!important}
+.mascot-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes mascot-appear {from {opacity:0;translate:0 5px} to {opacity:1;translate:0 0}}
+@media (max-width:600px) {.mascot-chat {left:8px!important;width:calc(100vw - 16px)}.mascot-chat-heading button {min-width:40px;min-height:40px}}
+.mascot-contact-hands {position:absolute;inset:0;overflow:visible;pointer-events:none}.mascot-contact-hands path {fill:none;stroke:#d6bb8e;stroke-width:4;stroke-linecap:round}.mascot-contact-hands circle {fill:#edcc94;stroke:#493d34;stroke-width:1}
+@media (prefers-reduced-motion:reduce) {.mascot-bubble,.mascot-chat {animation:none}}
+.mascot-performance {display:block;position:relative;width:64px;height:64px;transform-origin:50% 50%}
+.mascot-performance[data-paused="true"],.mascot-performance[data-paused="true"] * {animation-play-state:paused!important}
+.mascot-play-launcher {position:absolute;right:12px;bottom:94px;min-height:40px;padding:8px 14px;border:1px solid #d5bb875c;border-radius:12px;background:#211b2d;color:#ead7b5;pointer-events:auto;font-size:12px!important}
+.mascot-play-panel {position:absolute;top:90px;width:352px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 180px);display:flex;flex-direction:column;border:1px solid #ccb3f255;border-radius:16px;background:#15111ff5;box-shadow:0 12px 40px #0006;pointer-events:auto;overflow:hidden}
+.mascot-play-heading {display:flex;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid #ffffff18}.mascot-play-heading>div {flex:1}.mascot-play-heading h2 {margin:0;color:#f3e8cf;font-size:16px;font-weight:600;letter-spacing:0}.mascot-play-heading p {margin:4px 0 0;color:#bdb2cc;font-size:11px}.mascot-play-heading button {min-width:36px;min-height:40px;background:none;color:#ece3f5;font-size:24px}
+.mascot-play-tools {display:flex;gap:8px;padding:12px}.mascot-play-tools button {flex:1;min-height:40px;border-radius:8px;background:#ddc7a1;color:#211a2c;font-size:12px}.mascot-play-tools button+button {background:#ffffff0c;color:#d0c4de}.mascot-play-tools button:disabled {opacity:.45;cursor:default}
+.mascot-tricks {min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px;scrollbar-width:thin}.mascot-tricks button {position:relative;min-height:90px;padding:12px;text-align:left;background:#ffffff07;color:#eee7f7;border:1px solid #ffffff12;border-radius:10px}.mascot-tricks button:hover {background:#d5bb8716;border-color:#d5bb8780}.mascot-tricks strong {display:block;font-size:12px;font-weight:500;padding-right:12px}.mascot-tricks small {display:block;margin-top:6px;color:#b9adc8;font-size:10px;line-height:1.5}.mascot-trick-number {position:absolute;right:7px;top:8px;color:#c7b18c;font:8px monospace}
+.mascot-play-note {margin:0;padding:12px 16px;border-top:1px solid #ffffff18;color:#b9adc8;font-size:10px}
+.mascot-feedback {position:absolute;width:220px;padding:9px 22px 10px 12px;border:1px solid #dac6a1;border-radius:12px 12px 12px 2px;background:#f5eddf;color:#211a2c;pointer-events:none;box-shadow:0 4px 16px #0003;font-size:12px}.mascot-feedback small {display:block;font-size:9px;color:#725835;margin-bottom:3px}.mascot-feedback button {position:absolute;right:2px;top:0;min-width:24px;min-height:30px;background:none;color:#493e4a;font-size:20px;pointer-events:auto}
+.mascot-feedback span {display:block;overflow-wrap:anywhere}
+.mascot-game-target {position:absolute;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #e4c375;background:#211b2d;color:#f4d382;box-shadow:0 0 16px #e4c34235;pointer-events:auto;font-size:24px!important}
+.mascot-props {position:absolute;inset:0;pointer-events:none}.mascot-props i {position:absolute;font-style:normal}.mascot-props>span {position:absolute}
+.mascot-performance[data-action="settling"] .mascot-props,.mascot-performance[data-action=""] .mascot-props {display:none}
+.mascot-ball {width:11px;height:11px;border-radius:50%;background:#e7bf80;left:27px;top:30px;box-shadow:inset -2px -2px 0 #0003;animation:mascot-juggle 1.2s linear infinite;animation-delay:calc(var(--i)*-.4s)}.mascot-ball:nth-child(2){background:#b8e9ff}.mascot-ball:nth-child(3){background:#e8b7d2}
+.mascot-box {left:4px;right:4px;top:43px;height:25px;z-index:2;background:#a67b4a;border:2px solid #e2c59e;border-radius:2px;color:#eedfc6;font:bold 20px/24px monospace}
+.mascot-wand {left:46px;top:15px;width:3px;height:28px;background:#e4c375;rotate:30deg}.mascot-wand:before {content:'✦';position:absolute;top:-16px;left:-6px;color:#f9e8b9;font-size:18px}
+.mascot-spark {left:calc(8px + var(--i)*12px);top:calc(-12px + var(--i)*4px);color:#f9d988;animation:mascot-sparkle 1.5s ease-out infinite;animation-delay:calc(var(--i)*-.25s)}
+.mascot-confetti {left:calc(-8px + var(--i)*11px);top:-20px;width:4px;height:9px;background:hsl(calc(25 + var(--i)*43) 65% 75%);animation:mascot-confetti 1.6s ease-out infinite;animation-delay:calc(var(--i)*-.17s)}
+.mascot-heart {left:calc(6px + var(--i)*20px);top:15px;color:#f2a8b8;font-size:20px;animation:mascot-float 1.8s ease-out infinite;animation-delay:calc(var(--i)*-.6s)}
+.mascot-zzz {right:-16px;top:0;font-size:15px;letter-spacing:2px;color:#e1c797;animation:mascot-float 2s ease-out infinite}
+.mascot-blush {top:26px;width:9px;height:5px;border-radius:50%;background:#ee8a9caa}.blush-left{left:15px}.blush-right{right:15px}
+.mascot-tear {top:26px;width:4px;height:7px;border-radius:50% 0 50% 50%;background:#a4dfff;animation:mascot-tear .6s ease-in infinite}.tear-left{left:15px}.tear-right{right:15px;animation-delay:-.3s}
+.mascot-steam {right:-8px;top:0;color:#e4b6a4;font-size:22px;animation:mascot-float 1.3s ease-out infinite}.mascot-dizzy {left:0;right:0;top:-8px;letter-spacing:4px;color:#e9c588;animation:mascot-sway .6s ease-in-out infinite alternate}.mascot-ghost {left:35px;top:-2px;color:#f5eddf;animation:mascot-float 1.5s ease-out infinite}
+.mascot-performance[data-action="wave"] {animation:mascot-wave .6s ease-in-out infinite}
+.mascot-performance[data-action="dance"] {animation:mascot-dance .7s ease-in-out infinite}
+.mascot-performance[data-action="bow"] {transform-origin:50% 90%;animation:mascot-bow 2.2s ease-in-out infinite}
+.mascot-performance[data-action="spin"] {animation:mascot-spin 1.5s ease-in-out infinite}
+.mascot-performance[data-action="backflip"] {animation:mascot-backflip 2.6s ease-in-out infinite}
+.mascot-performance[data-action="cartwheel"] {animation:mascot-cartwheel 2.8s ease-in-out infinite}
+.mascot-performance[data-action="handstand"] {animation:mascot-handstand 4.2s ease-in-out infinite}
+.mascot-performance[data-action="pushups"] {animation:mascot-pushups .85s ease-in-out infinite}
+.mascot-performance[data-action="play_dead"] {animation:mascot-dead 4.2s ease-in-out infinite}
+.mascot-performance[data-action="peekaboo"]>.mascot-sprite {animation:mascot-peek 2.2s ease-in-out infinite}
+.mascot-performance[data-action="celebrate"] {animation:mascot-celebrate .7s ease-in-out infinite}
+.mascot-performance[data-action="shy"] {animation:mascot-shy .9s ease-in-out infinite}
+.mascot-performance[data-action="laugh"] {animation:mascot-laugh .24s ease-in-out infinite alternate}
+.mascot-performance[data-action="tantrum"] {animation:mascot-stomp .5s ease-in-out infinite}
+.mascot-performance[data-action="sad"] {rotate:-8deg;scale:.92;transform-origin:50% 90%;animation:mascot-breathe 1.8s ease-in-out infinite}
+.mascot-performance[data-action="sad"]::after {content:'💧';position:absolute;left:13px;top:22px;font-size:12px;animation:mascot-tear 1s ease-in infinite}
+.mascot-performance[data-action="sad"] .mascot-blush {display:none}
+.mascot-performance[data-action="sleep"] {transform-origin:50% 90%;animation:mascot-breathe 2s ease-in-out infinite}
+@keyframes mascot-wave {50%{rotate:-7deg;translate:0 -2px}}
+@keyframes mascot-dance {0%,100%{rotate:-12deg;translate:-5px 0}25%{translate:0 -9px}50%{rotate:12deg;translate:5px 0}75%{translate:0 -5px}}
+@keyframes mascot-bow {20%,65%{transform:perspective(140px) rotateX(48deg) translateY(3px)}}
+@keyframes mascot-spin {0%,10%{transform:perspective(160px) rotateY(0)}80%{transform:perspective(160px) rotateY(360deg)}90%,100%{transform:perspective(160px) rotateY(360deg) rotate(-8deg)}}
+@keyframes mascot-backflip {0%,15%,85%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-52px) rotate(-180deg)}70%{transform:translateY(-12px) rotate(-360deg)}}
+@keyframes mascot-cartwheel {0%,15%{transform:translateX(-14px) rotate(0)}75%,100%{transform:translateX(14px) rotate(360deg)}}
+@keyframes mascot-handstand {0%,100%{transform:rotate(0)}20%,80%{transform:rotate(180deg)}40%{transform:rotate(174deg)}60%{transform:rotate(186deg)}}
+@keyframes mascot-pushups {0%,100%{transform:translateY(8px) rotate(-70deg) scaleY(.85)}50%{transform:translateY(2px) rotate(-70deg) scaleY(1)}}
+@keyframes mascot-dead {0%,100%{transform:rotate(0)}15%,75%{transform:translateY(12px) rotate(90deg)}85%{transform:translateY(10px) rotate(82deg)}}
+@keyframes mascot-peek {0%,20%,75%,100%{translate:0 27px;scale:.9}35%,60%{translate:0 -4px;scale:1}}
+@keyframes mascot-celebrate {0%,100%{translate:0 0;rotate:-5deg}50%{translate:0 -12px;rotate:5deg}}
+@keyframes mascot-shy {0%,100%{rotate:-8deg;scale:.94}50%{rotate:8deg;scale:.9}}
+@keyframes mascot-laugh {from{rotate:-5deg;scale:1 .94}to{rotate:5deg;scale:1.05 1}}
+@keyframes mascot-stomp {0%,50%,100%{translate:0 0}25%{translate:-3px -4px;rotate:-7deg}75%{translate:3px -4px;rotate:7deg}}
+@keyframes mascot-breathe {50%{scale:1.04 .94}}
+@keyframes mascot-juggle {0%,100%{transform:translate(-22px,0)}25%{transform:translate(0,-53px)}50%{transform:translate(22px,0)}75%{transform:translate(0,-24px)}}
+@keyframes mascot-sparkle {0%,100%{opacity:0;scale:.4}45%{opacity:1;scale:1.3}}
+@keyframes mascot-confetti {from{opacity:1;transform:translateY(0) rotate(0)}to{opacity:0;transform:translateY(82px) rotate(220deg)}}
+@keyframes mascot-float {from{opacity:1;translate:0 0}to{opacity:0;translate:4px -38px}}
+@keyframes mascot-tear {to{opacity:0;translate:0 15px}}
+@keyframes mascot-sway {to{translate:4px 0}}
+@media(max-width:600px){.mascot-play-panel{left:8px!important;top:auto;bottom:90px;max-height:min(520px,70dvh);width:calc(100vw - 16px)}}
+@media(prefers-reduced-motion:reduce){.mascot-performance,.mascot-performance *{animation:none!important;transition:none!important}}

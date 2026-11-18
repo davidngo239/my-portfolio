@@ -5,9 +5,10 @@ import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import fontData from './assets/studio-title.typeface.json';
 import { createTitleWord } from './title-geometry';
 import { entranceProgress } from './studio-motion';
+import { publishTitleContacts,clearTitleContacts } from './title-contact';
 
 const font=new FontLoader().parse(fontData);
-function FallbackTitle(){return <div className="title-3d-fallback">BEYOND<br/>THE ORDINARY</div>;}
+function FallbackTitle(){return <div className="title-3d-fallback" data-mascot-title-fallback="">BEYOND<br/>THE ORDINARY</div>;}
 class TitleBoundary extends Component {
   state={failed:false};
   static getDerivedStateFromError(){return {failed:true};}
@@ -16,13 +17,15 @@ class TitleBoundary extends Component {
 }
 function TitleSculpture({ motion, ready, onReady }) {
   const root=useRef(),startedAt=useRef(null);
-  const {viewport,invalidate}=useThree();
+  const {viewport,invalidate,gl,camera}=useThree();
+  const published=useRef(false);
   const words=useMemo(()=>[createTitleWord(font,'BEYOND',1),createTitleWord(font,'THE ORDINARY',1)],[]);
   const letters=useMemo(()=>words.flatMap((word,row)=>word.letters.map(letter=>({...letter,y:row===0?.68:-.68}))),[words]);
   const fit=Math.min(viewport.width*.94/Math.max(...words.map(word=>word.width)),viewport.height*.82/2.5);
   useEffect(()=>()=>letters.forEach(letter=>letter.geometry.dispose()),[letters]);
   useEffect(()=>{onReady(true);},[onReady]);
-  useEffect(()=>{if(ready)invalidate();},[ready,motion,fit,invalidate]);
+  useEffect(()=>{published.current=false;clearTitleContacts(gl.domElement);if(ready)invalidate();},[ready,motion,fit,viewport.width,viewport.height,invalidate,gl]);
+  useEffect(()=>()=>clearTitleContacts(gl.domElement),[gl]);
   useFrame(()=>{
     if(!ready)return;
     const stagger=.03,letterDuration=.64;
@@ -41,6 +44,7 @@ function TitleSculpture({ motion, ready, onReady }) {
       mesh.scale.setScalar(progress);
     });
     root.current.visible=true;
+    if(elapsed>=duration&&!published.current){root.current.updateWorldMatrix(true,true);camera.updateMatrixWorld();publishTitleContacts(gl.domElement,root.current.children,camera);published.current=true;}
     if(elapsed<duration)invalidate();
   });
   return <>
@@ -62,7 +66,7 @@ function TitleSculpture({ motion, ready, onReady }) {
   </>;
 }
 export default function HeroTitle3D({ motion, ready, onReady }) {
-  return <div className="hero-3d-stage" aria-hidden="true">
+  return <div className="hero-3d-stage" data-mascot-title-stage="" aria-hidden="true">
     <TitleBoundary onReady={onReady}><Canvas frameloop="demand" dpr={[1,1.5]} camera={{position:[0,0,12],fov:35,near:.1,far:40}} gl={{alpha:true,antialias:true,powerPreference:'high-performance'}} fallback={<FallbackTitle/>}><TitleSculpture motion={motion} ready={ready} onReady={onReady}/></Canvas></TitleBoundary>
   </div>;
 }

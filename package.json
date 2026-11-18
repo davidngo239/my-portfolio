@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test src/animation.test.js src/geometry.test.js src/studio-motion.test.js src/title-geometry.test.js src/playlist.test.js src/journey.test.js src/journey-snap.test.js src/visitors.test.js"
+    "test": "node --test src/animation.test.js src/geometry.test.js src/studio-motion.test.js src/title-geometry.test.js src/playlist.test.js src/journey.test.js src/journey-snap.test.js src/visitors.test.js src/mascot/mascot.test.js src/mascot/commands.test.js src/mascot/paint.test.js src/title-contact.test.js"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
