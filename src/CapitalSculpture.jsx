@@ -1,10 +1,11 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Environment,Lightformer,Text } from '@react-three/drei';
+import { Environment,Lightformer,Text,useTexture } from '@react-three/drei';
 import { Photograph } from './WorkImage';
 
 export default function CapitalSculpture({ logo,artwork,motion,onSelect }) {
   const exhibit=useRef(),sculpture=useRef(),orbit=useRef(),time=useRef(0);
+  const screenshots=useTexture(['/images/journey/capital-home.png','/images/journey/capital-dca.png','/images/journey/capital-plans.png','/images/journey/capital-dashboard.jpg']);
   useFrame(({pointer},delta)=>{
     if(!exhibit.current.parent.parent.visible)return;
     if(motion)time.current+=Math.min(delta,.05);
@@ -32,7 +33,7 @@ export default function CapitalSculpture({ logo,artwork,motion,onSelect }) {
       </group>)}
     </group>
     <group position={[0,-2.35,.25]}><Text font="/fonts/space-grotesk-semibold.ttf" fontSize={.21} letterSpacing={.16} color="#ffe0a4" anchorX="center">ANH DEV CAPITAL</Text><Text font="/fonts/space-grotesk-semibold.ttf" position={[0,-.36,0]} fontSize={.095} letterSpacing={.12} color="#b69a74" anchorX="center">SIMULATION / RESEARCH / NOTES</Text></group>
-    <group position={[-2.9,.9,-1]} rotation={[0,.3,-.08]} scale={.8}><Photograph texture={artwork} width={2.6} height={1.65} position={[0,0,0]} name="capital-archive-preview" onSelect={onSelect}/></group>
+    {screenshots.map((texture,index)=><Photograph key={texture.uuid} texture={texture} width={2.5} height={2.5*texture.image.height/texture.image.width} position={[[-3,1.1,.3],[3,1.1,.3],[-3,-1.1,.3],[3,-1.1,.3]][index]} rotation={index===1?-.06:.04} name={`capital-preview-${index}`} onSelect={photo=>onSelect({...photo,title:['Anh Dev Capital / Homepage','Anh Dev Capital / DCA simulation','Anh Dev Capital / Plans','Anh Dev Capital / Dashboard'][index],caption:'Anh Dev Capital · product screenshot'})}/>)}
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-2.95,0]}><ringGeometry args={[2.6,3.3,96]}/><meshStandardMaterial color="#6e4a27" metalness={.9} roughness={.25} fog={false}/></mesh>
   </group>;
 }

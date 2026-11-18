@@ -19,10 +19,12 @@ export default function ProfileView({ active }) {
           <div className="personal-profile-contact"><a href={`mailto:${profile.email}`}>Let’s connect</a></div>
         </div>
         <div className="personal-profile-notes">
+          <div className="personal-profile-middle">
           <div className="personal-profile-experience"><span className="personal-note-label">THE CRAFT</span><p><strong>{profile.experienceYears}</strong><span>years in <br />digital engineering</span></p><div>Product development, performance, quality and team leadership.</div></div>
           <div className="personal-profile-pair">
             <article><span className="personal-note-label">SAIGON UNIVERSITY</span><h3>Saigon<br />University.</h3><p><span className="mobile-full-copy">Electronics and Communication Engineering Technology.</span><span className="mobile-short-copy">Electronics & Telecom.</span></p><small>Honors / 2020</small></article>
             <article><span className="personal-note-label">OUTSIDE THE CODE</span><h3>Keep learning.<br />Keep moving.</h3><p><span className="mobile-full-copy">New technology, badminton, swimming and gym.</span><span className="mobile-short-copy">Tech, badminton, swimming & gym.</span></p></article>
+          </div>
           </div>
           <article className="personal-profile-outlook"><span className="personal-note-label">WHAT I’M MOVING TOWARD</span><p>Meaningful products. <br />Always room to learn.</p></article>
           <button hidden className="profile-background-button" onClick={() => setExpanded(true)}>More about me</button>

@@ -67,3 +67,7 @@ export function workTransitionPose(transition,motion=true) {
 export function swipeStep(deltaX,deltaY) {
   return Math.abs(deltaY)>55&&Math.abs(deltaY)>Math.abs(deltaX)*1.2?Math.sign(deltaY):0;
 }
+
+export function canScrollView({scrollTop,scrollHeight,clientHeight},direction) {
+  return direction>0?scrollTop+clientHeight<scrollHeight-1:direction<0&&scrollTop>1;
+}

@@ -6,7 +6,7 @@ import { playlist, nextTrack } from './playlist';
 
 export default function AudioPlayer({ motion, background, ref }) {
   const audio=useRef(), graph=useRef(), canvas=useRef(), mounted=useRef(false);
-  const seeking=useRef(false), playRequest=useRef(0);
+  const playRequest=useRef(0);
   const needsGesture=useRef(false), wantsPlayback=useRef(true);
   const [track,setTrack]=useState(0),[showPlaylist,setShowPlaylist]=useState(false);
   const current=playlist[track];
@@ -26,6 +26,13 @@ export default function AudioPlayer({ motion, background, ref }) {
         gain.gain.value=volume/100;analyser.fftSize=2048;analyser.smoothingTimeConstant=.65;
         source.connect(gain);gain.connect(analyser);analyser.connect(context.destination);
         graph.current={context,gain,analyser};
+        context.onstatechange=()=>{
+          if(!mounted.current)return;
+          const interrupted=context.state!=='running'&&wantsPlayback.current;
+          needsGesture.current=interrupted;
+          setBlocked(interrupted);
+          if(interrupted)audio.current.pause();
+        };
       }
       audio.current.volume=graph.current?1:volume/100;
       if(graph.current){
@@ -44,7 +51,7 @@ export default function AudioPlayer({ motion, background, ref }) {
   useEffect(()=>{
     mounted.current=true;
     play();
-    const unlock=event=>{if(event.target instanceof Element && event.target.closest('.music-player, .music-playlist'))return;if(needsGesture.current)play();};
+    const unlock=event=>{if(event.target instanceof Element && event.target.closest('.music-player, .music-playlist'))return;if(needsGesture.current&&wantsPlayback.current)play();};
     window.addEventListener('click',unlock);
     window.addEventListener('keydown',unlock);
     return()=>{mounted.current=false;window.removeEventListener('click',unlock);window.removeEventListener('keydown',unlock);audio.current?.pause();graph.current?.context.close();};
@@ -86,7 +93,6 @@ export default function AudioPlayer({ motion, background, ref }) {
     if(index===track){play();return;}
     ++playRequest.current;
     wantsPlayback.current=true;
-    seeking.current=false;
     audio.current.pause();
     graph.current?.context.resume().catch(()=>{});
     setReady(false);setPosition(0);setDuration(0);setError('');
@@ -98,8 +104,13 @@ export default function AudioPlayer({ motion, background, ref }) {
     else play();
   };
   const seek=e=>{const value=Math.max(0,Math.min(duration,Number(e.target.value)));audio.current.currentTime=value;setPosition(value);};
+  const syncTime=e=>{
+    const media=e.currentTarget;
+    setDuration(Number.isFinite(media.duration)&&media.duration>0?media.duration:0);
+    setPosition(Number.isFinite(media.currentTime)?media.currentTime:0);
+  };
   return <>
-    <audio ref={audio} autoPlay playsInline src={current.src} preload="auto" onCanPlay={()=>{setReady(true);if(wantsPlayback.current)play();}} onEnded={()=>selectTrack(nextTrack(track,1))} onLoadedMetadata={e=>setDuration(e.currentTarget.duration)} onTimeUpdate={e=>{if(!seeking.current)setPosition(e.currentTarget.currentTime);}} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>{setPlaying(false);setError('Audio file could not be loaded.');}}/>
+    <audio ref={audio} autoPlay playsInline src={current.src} preload="auto" onCanPlay={()=>{setReady(true);if(wantsPlayback.current)play();}} onEnded={()=>selectTrack(nextTrack(track,1))} onLoadedMetadata={syncTime} onDurationChange={syncTime} onTimeUpdate={syncTime} onPlaying={()=>setPlaying(true)} onPause={()=>{setPlaying(false);if(wantsPlayback.current&&!audio.current.ended){needsGesture.current=true;setBlocked(true);}}} onError={()=>{setPlaying(false);setError('Audio file could not be loaded.');}}/>
     {background&&createPortal(<canvas ref={canvas} className="music-backdrop" aria-hidden="true"/>,background)}
     {showPlaylist&&<aside className="music-playlist" id="music-playlist" aria-label="Local music playlist">
       <div className="music-playlist-heading"><span>Playlist · {playlist.length} tracks</span><button onClick={()=>setShowPlaylist(false)} aria-label="Close playlist"><Icon name="x" size={18}/></button></div>
@@ -111,8 +122,8 @@ export default function AudioPlayer({ motion, background, ref }) {
       <button className="music-step" onClick={()=>selectTrack(nextTrack(track,1))} aria-label="Next track" title="Next track"><Icon name="skip-forward" size={17}/></button>
       <label className="music-volume"><Icon name={volume===0?'volume-x':'volume-2'} size={16}/><input aria-label="Music volume" type="range" min="0" max="100" value={volume} disabled={!ready} onChange={e=>setVolume(Number(e.target.value))}/></label>
       <button className="view-player" onClick={()=>setShowPlaylist(v=>!v)} aria-label="Open playlist" aria-expanded={showPlaylist} aria-controls="music-playlist" title={current.title}><Icon name="list-music" size={18}/></button>
-      {error&&<span className="music-error" role="status">{error}</span>}
+      {(error||blocked)&&<span className="music-error" role="status">{error||'Sound is paused by your browser. Tap the sound button to resume.'}</span>}
     </div>
-    <input className="music-seek" aria-label="Music progress" aria-valuetext={`${Math.floor(position)} of ${Math.floor(duration)} seconds`} type="range" min="0" max={duration||1} step=".1" value={Math.min(position,duration||1)} disabled={!ready||duration<=0} style={{'--played':`${duration>0?position/duration*100:0}%`}} onPointerDown={()=>{seeking.current=true;}} onPointerUp={()=>{seeking.current=false;}} onPointerCancel={()=>{seeking.current=false;}} onBlur={()=>{seeking.current=false;}} onChange={seek}/>
+    <input className="music-seek" aria-label="Music progress" aria-valuetext={`${Math.floor(position)} of ${Math.floor(duration)} seconds`} type="range" min="0" max={duration||1} step=".1" value={Math.min(position,duration||1)} disabled={!ready||duration<=0} style={{'--played':`${duration>0?Math.min(100,position/duration*100):0}%`}} onChange={seek}/>
   </>;
 }

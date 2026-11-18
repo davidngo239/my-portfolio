@@ -13,7 +13,7 @@ export function ProjectScreen({ selected }) {
   const project = projects[selected], [archive, setArchive] = useState(false);
   useEffect(() => { setArchive(false); }, [selected]);
   return <div className="project-exhibition">
-    <div className="project-story">
+    <div className="project-story" key={selected}>
       <span className="chapter-eyebrow">SELECTED WORK / {String(selected + 1).padStart(2, '0')}</span>
       <ChapterTitle lines={[project.title]} />
       <span className="project-discipline">{project.type}</span>

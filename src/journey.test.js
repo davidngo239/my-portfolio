@@ -1,5 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { canScrollView } from './journey.js';
+
+test('view swipes leave content at either edge, including Safari overscroll',()=>{
+  const content={scrollHeight:700,clientHeight:400,scrollTop:120};
+  assert.equal(canScrollView(content,1),true);
+  assert.equal(canScrollView(content,-1),true);
+  for(const scrollTop of [299.5,300,315])assert.equal(canScrollView({...content,scrollTop},1),false);
+  for(const scrollTop of [-15,0,.5])assert.equal(canScrollView({...content,scrollTop},-1),false);
+  assert.equal(canScrollView({...content,scrollHeight:400,scrollTop:0},1),false);
+  assert.equal(canScrollView(content,0),false);
+});
 import { advanceTimelineAutoplay,journeyDestination,VISIBLE_SCREENS,clampJourney,currentScreen,panelOffset,timelineIndex,SCREENS,TIMELINE_START,TIMELINE_END,TIMELINE_STOPS,CREDENTIAL_SCREEN,JOURNEY_LAST,nextJourneyStop,CONTACT_SCREEN,WORK_START,WORK_END,projectIndex } from './journey.js';
 test('journey reaches every chapter and clamps its endpoints',()=>{
   assert.equal(clampJourney(-10),0);assert.equal(clampJourney(JOURNEY_LAST+10),JOURNEY_LAST);

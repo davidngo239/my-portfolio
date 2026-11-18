@@ -17,8 +17,6 @@ import ModalDialog from './ModalDialog';
 import { credentialTarget } from './credential-carousel';
 import { credentialExhibits } from './credential-art';
 const SceneCanvas=lazy(()=>import('./SceneCanvas'));
-const fullMotion=new URLSearchParams(location.search).get('motion')==='full';
-if(fullMotion)document.documentElement.dataset.portfolioMotion='full';
 
 class SceneBoundary extends Component {
   state={failed:false};
@@ -30,7 +28,7 @@ function App() {
   const [galleryQuery,setGalleryQuery]=useState(''),[photo,setPhoto]=useState(null);
   const [credential,setCredential]=useState(null);
   const [credentialPosition,setCredentialPosition]=useState(0);
-  const [motion,setMotion]=useState(()=>fullMotion||!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const motion=true;
   const [ready,setReady]=useState(false),[portraitReady,setPortraitReady]=useState(false),[titleReady,setTitleReady]=useState(false);
   const studioReady=ready&&portraitReady&&titleReady;
   const [musicBackground,setMusicBackground]=useState(null);
@@ -60,11 +58,6 @@ function App() {
     return()=>window.removeEventListener('vite:preloadError',recover);
   },[goTo,progress,screen]);
   useEffect(closeDialogs,[screen,selectedProject,closeDialogs]);
-  useEffect(()=>{
-    const query=window.matchMedia('(prefers-reduced-motion: reduce)');
-    const listener=e=>setMotion(fullMotion||!e.matches);query.addEventListener('change',listener);
-    return()=>query.removeEventListener('change',listener);
-  },[]);
   const cues={0:'SCROLL TO ABOUT',1:'SCROLL TO WORK',2:selectedProject<2?'NEXT WORK':(LOVED_ENABLED?'ENTER THE TIMELINE':'SCROLL TO MILESTONES'),[TIMELINE_START]:'CONTINUE THE STORY',[CREDENTIAL_SCREEN]:'LET’S CONNECT',[CONTACT_SCREEN]:'BACK TO STUDIO'};
   return <main ref={workspace} className={`workspace journey-workspace ${ready?'scene-ready':''} ${studioReady?'studio-ready':''} ${screen===TIMELINE_START?'timeline-active':''} ${screen===2?`project-view work-${selectedProject}`:''} ${screen===1?'profile-view':''} ${screen===CREDENTIAL_SCREEN?'honor-view':''} ${screen===CONTACT_SCREEN?'connect-view':''} ${motion?'':'motion-paused'}`}>
     <a className="skip" href="#intro" onClick={()=>goTo(0)}>Skip to introduction</a>
@@ -88,7 +81,7 @@ function App() {
     <section className="journey-panel" data-screen={CREDENTIAL_SCREEN} aria-label="Certificates and education"><CredentialsScreen position={credentialPosition} onSelectIndex={index=>setCredentialPosition(value=>credentialTarget(value,index,credentialExhibits.length))}/></section>
     <section className="journey-panel" data-screen={CONTACT_SCREEN} aria-label="Contact and social profiles"><ContactScreen/></section>
     <footer inert={screen!==0}><span className="footer-left"><span className="status-dot"/>{ready?'Interactive workspace':'Loading workspace…'}</span></footer>
-    <button className="scroll-cue" onClick={()=>goTo(nextJourneyStop(screen,progress.current))}><span className="studio-label">{cues[screen]}</span><span className={screen===CONTACT_SCREEN?'scroll-icon reversed':'scroll-icon'}><Icon name="arrow-down" size={20}/></span></button>
+    <button className="scroll-cue" aria-label={cues[screen]} onClick={()=>goTo(nextJourneyStop(screen,progress.current))}><span className="studio-label">{cues[screen]}</span><span className={screen===CONTACT_SCREEN?'scroll-icon reversed':'scroll-icon'}><Icon name="arrow-down" size={20}/></span></button>
     <div className="view-pagination" aria-label="Portfolio chapters">{VISIBLE_SCREENS.map((index,i)=><button key={index} className={screen===index?'active':''} onClick={()=>goTo(index)} aria-label={screenNames[index]} aria-current={screen===index?'step':undefined}>{String(i+1).padStart(2,'0')}</button>)}</div>
     <div className="journey-progress" aria-hidden="true"/>
     {photo&&<ModalDialog className="photo-lightbox" label={photo.title} closeLabel="Close photograph" closeContent={<Icon name="x" size={22}/>} onDismiss={()=>setPhoto(null)}><img src={photo.image} alt={photo.title}/><h3>{photo.title}</h3><p>{photo.caption||'Sample photograph · personal images to follow.'}</p></ModalDialog>}
