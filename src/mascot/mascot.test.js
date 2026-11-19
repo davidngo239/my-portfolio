@@ -42,6 +42,24 @@ test('graph distinguishes hand-reachable climbs, jumps and unreachable surfaces'
   assert.equal(graph.get('card').find(e=>e.target.id==='floor').kind,'jump');
   assert.equal(graph.get('card').find(e=>e.target.id==='far'),undefined);
 });
+
+test('autonomy randomly chooses between comparable routes instead of always taking the first',()=>{
+  const left={id:'left',left:150,right:230,top:380,bottom:500},right={id:'right',left:270,right:350,top:380,bottom:500};
+  const platforms=[floor,left,right],graph=navigationGraph(platforms);
+  const targets=[0,.99].map(random=>{
+    const pet=new MascotEngine(()=>random);pet.x=250;pet.y=510;pet.support='floor';
+    pet.step(.05,0,platforms,graph,800,600);
+    return pet.target?.id;
+  });
+  assert.deepEqual(targets,['left','right']);
+});
+
+test('autonomy chooses a different route after repeatedly missing the same destination',()=>{
+  const other={...card,id:'other',left:340,right:420},platforms=[floor,card,other],pet=new MascotEngine(()=>0);
+  pet.x=250;pet.y=510;pet.support='floor';pet.failedAttempts={serial:3,targetId:'card',count:3};
+  pet.step(.05,0,platforms,navigationGraph(platforms),800,600);
+  assert.equal(pet.target?.id,'other');
+});
 test('walk, run, crawl, sit and sleep all have deterministic entry paths', () => {
   for(const [choice,state] of [[.65,'WALKING_RIGHT'],[.1,'RUNNING'],[.75,'CRAWLING'],[.9,'SITTING'],[.99,'SLEEPING']]) {
     const pet=new MascotEngine(()=>choice);pet.support='floor';pet.y=510;
@@ -196,6 +214,8 @@ test('DOM detector caches candidates, remeasures on scroll/mutation, ignores mas
     assert.equal(detector.platforms.length,2);assert.equal(detector.dirty,false);
     top=180;events.get('scroll')();assert.equal(detector.dirty,true);detector.scan(800,600);
     assert.equal(detector.platforms[1].top,180);assert.equal(queryCount,1);
+    top=60;events.get('scroll')();detector.scan(800,600);
+    assert.equal(detector.platforms[1].top,64);
     mutation([{type:'childList',target:element}]);detector.scan(800,600);assert.equal(queryCount,2);
     excluded=true;mutation([{type:'attributes',target:element}]);assert.equal(detector.dirty,false);
     detector.dirty=true;detector.scan(800,600);assert.equal(detector.platforms.length,1);

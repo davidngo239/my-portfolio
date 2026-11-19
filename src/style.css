@@ -787,3 +787,7 @@ header .brand-wordmark,.studio-dock button,.cv-link>span {transition:color .35s}
 
 .visitor-count {position:absolute;z-index:8;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));color:#b9afca;opacity:.45;font:8px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
 .timeline-active .visitor-count {color:#514951}
+
+/* Keep editable controls large enough to avoid focus zoom on iOS. */
+:is(input,textarea,select,[contenteditable="true"]) {font-size:max(16px,1em)!important}
+:is(input,textarea,select):is(:hover,:focus,:focus-visible) {border-color:transparent!important;outline:none!important;box-shadow:none!important}

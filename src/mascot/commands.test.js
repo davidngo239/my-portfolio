@@ -83,6 +83,24 @@ test('idle entertainment is optional and never requests AI inference',t=>{
   performer.step(.05,30001,[floor],navigationGraph([floor]),800,600,100,false,false,true);assert.equal(controller.getStatus().source,'default');
   controller.stop();
 });
+
+test('autonomous movement and finite reactions keep looping for ten minutes on uneven paint',t=>{
+  const controller=setup(t),floor={id:'floor',left:0,right:800,top:510,bottom:530};
+  const paint={width:100,height:80,left:150,top:300,sx:1,sy:1,clip:{left:0,right:800,top:0,bottom:600},alpha:Uint8Array.from({length:8000},(_,i)=>Math.floor(i/100)>=(i%100<40?0:40)?255:0)};
+  const contour={id:'contour',left:150,right:250,top:300,bottom:380,paint},platforms=[floor,contour],graph=navigationGraph(platforms);
+  let seed=1;
+  const pet=new MascotEngine(()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)),performer=new MascotPerformer(pet,controller);
+  pet.y=510;
+  let lastX=pet.x,lastY=pet.y,lastMoved=0,reactions=0;
+  for(let i=0;i<12000;i++){
+    const now=i*.05,visual=performer.step(.05,now*1000,platforms,graph,800,600,0,false,false,true);
+    if(visual)reactions++;
+    if(Math.hypot(pet.x-lastX,pet.y-lastY)>2){lastX=pet.x;lastY=pet.y;lastMoved=now;}
+    assert.ok(now-lastMoved<15,`stuck at ${now}s in ${pet.state}`);
+    assert.ok(Number.isFinite(pet.x)&&Number.isFinite(pet.y));
+  }
+  assert.ok(reactions>0);assert.ok(pet.climbCompletions>1);
+});
 test('following a pointer stays on its supported surface',()=>{
   const floor={id:'floor',left:0,right:800,top:510,bottom:530},ledge={id:'ledge',left:150,right:300,top:380,bottom:400};
   const pet=new MascotEngine();pet.support='ledge';pet.x=200;pet.y=380;pet.autonomous=false;pet.walkTo(10000);
@@ -191,6 +209,19 @@ test('exit intent is debounced, ignores local/new-tab links and cleans up',()=>{
   hover('https://portfolio.test/#about');hover('https://other.test/','_blank');assert.equal(calls,1);
   hover('https://other.test/');assert.equal(calls,2);stop();assert.equal(handlers.size,0);
 });
+test('command changes during hover preserve the pause until interaction ends',async t=>{
+  const floor={id:'floor',left:0,right:800,top:510,bottom:530};
+  const controller=setup(t),pet=new MascotEngine(),performer=new MascotPerformer(pet,controller);
+  pet.support='floor';pet.x=200;pet.y=510;pet.state='HOVERED';
+  const command=controller.run({action:'wave'},'user');
+  performer.step(.05,0,[floor],new Map(),800,600,0,false,true,false);
+  assert.equal(pet.state,'HOVERED');assert.equal(pet.x,200);assert.equal(controller.current().elapsed,0);
+  controller.stop();await command;
+  pet.state='IDLE';
+  performer.step(.05,100,[floor],new Map(),800,600,0,false,false,false);
+  assert.equal(pet.autonomous,true);assert.notEqual(pet.state,'HOVERED');
+});
+
 test('farewell speech uses a wave without replacing a user game',async t=>{
   const controller=setup(t),pet=new MascotEngine(),performer=new MascotPerformer(pet,controller);
   const floor={id:'floor',left:0,right:800,top:510,bottom:530};pet.support='floor';pet.y=510;

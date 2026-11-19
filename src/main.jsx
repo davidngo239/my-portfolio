@@ -16,6 +16,7 @@ import CredentialDocument from './CredentialDocument';
 import ModalDialog from './ModalDialog';
 import { credentialTarget } from './credential-carousel';
 import { credentialExhibits } from './credential-art';
+import './website-connect/bii-adapter';
 const SceneCanvas=lazy(()=>import('./SceneCanvas'));
 const Mascot=lazy(()=>import('./mascot/Mascot'));
 
@@ -89,7 +90,7 @@ function App() {
     {credential&&<ModalDialog className="credential-lightbox" label={credential.title} closeLabel="Close credential" closeContent={<Icon name="x" size={22}/>} onDismiss={()=>setCredential(null)}><CredentialDocument key={credential.image} item={credential}/><div><span>{credential.type.toUpperCase()}</span><h3>{credential.title}</h3><p>{credential.issuer}<br/>{credential.year}{credential.note&&<><br/>{credential.note}</>}</p></div></ModalDialog>}
     <AudioPlayer ref={musicPlayer} motion={motion} background={musicBackground}/>
     <VisitorCount/>
-    <Suspense fallback={null}><Mascot workspace={workspace} chapter={screen} goTo={goTo} progress={progress}/></Suspense>
+    <Suspense fallback={null}><Mascot workspace={workspace} chapter={screen} goTo={goTo} progress={progress} motion={motion}/></Suspense>
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);

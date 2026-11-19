@@ -3,11 +3,13 @@ import { createPortal } from 'react-dom';
 import { frequencyLevel } from './studio-motion';
 import Icon from './Icon';
 import { playlist, nextTrack } from './playlist';
+import { reloadAudio } from './audio-recovery';
 
 export default function AudioPlayer({ motion, background, ref }) {
   const audio=useRef(), graph=useRef(), canvas=useRef(), mounted=useRef(false);
   const playRequest=useRef(0);
   const needsGesture=useRef(false), wantsPlayback=useRef(true);
+  const retries=useRef(0), lastPosition=useRef(0), cancelRestore=useRef(()=>{});
   const [track,setTrack]=useState(0),[showPlaylist,setShowPlaylist]=useState(false);
   const current=playlist[track];
   const [playing,setPlaying]=useState(false),[ready,setReady]=useState(false);
@@ -19,6 +21,10 @@ export default function AudioPlayer({ motion, background, ref }) {
     const request=++playRequest.current;
     try {
       setError('');
+      if(audio.current.error){
+        cancelRestore.current();
+        cancelRestore.current=reloadAudio(audio.current,lastPosition.current);
+      }
       if(!graph.current&&navigator.userActivation?.hasBeenActive){
         const context=new AudioContext();
         const source=context.createMediaElementSource(audio.current);
@@ -54,7 +60,11 @@ export default function AudioPlayer({ motion, background, ref }) {
     const unlock=event=>{if(event.target instanceof Element && event.target.closest('.music-player, .music-playlist'))return;if(needsGesture.current&&wantsPlayback.current)play();};
     window.addEventListener('click',unlock);
     window.addEventListener('keydown',unlock);
-    return()=>{mounted.current=false;window.removeEventListener('click',unlock);window.removeEventListener('keydown',unlock);audio.current?.pause();graph.current?.context.close();};
+    const resume=()=>{if(!document.hidden&&wantsPlayback.current&&(audio.current.error||audio.current.paused||graph.current?.context.state!=='running'))play();};
+    window.addEventListener('online',resume);
+    window.addEventListener('pageshow',resume);
+    document.addEventListener('visibilitychange',resume);
+    return()=>{mounted.current=false;cancelRestore.current();window.removeEventListener('click',unlock);window.removeEventListener('keydown',unlock);window.removeEventListener('online',resume);window.removeEventListener('pageshow',resume);document.removeEventListener('visibilitychange',resume);audio.current?.pause();graph.current?.context.close();};
   },[]);
   useEffect(()=>{
     if(graph.current)graph.current.gain.gain.setTargetAtTime(volume/100,graph.current.context.currentTime,.03);
@@ -92,6 +102,7 @@ export default function AudioPlayer({ motion, background, ref }) {
   const selectTrack=index=>{
     if(index===track){play();return;}
     ++playRequest.current;
+    cancelRestore.current();retries.current=0;lastPosition.current=0;
     wantsPlayback.current=true;
     audio.current.pause();
     graph.current?.context.resume().catch(()=>{});
@@ -103,14 +114,21 @@ export default function AudioPlayer({ motion, background, ref }) {
     if(playing&&!blocked){wantsPlayback.current=false;needsGesture.current=false;++playRequest.current;audio.current.pause();}
     else play();
   };
-  const seek=e=>{const value=Math.max(0,Math.min(duration,Number(e.target.value)));audio.current.currentTime=value;setPosition(value);};
+  const seek=e=>{const value=Math.max(0,Math.min(duration,Number(e.target.value)));audio.current.currentTime=value;lastPosition.current=value;setPosition(value);};
   const syncTime=e=>{
     const media=e.currentTarget;
+    if(e.type==='timeupdate'&&!media.error&&media.readyState>=2)lastPosition.current=Number.isFinite(media.currentTime)?media.currentTime:0;
     setDuration(Number.isFinite(media.duration)&&media.duration>0?media.duration:0);
     setPosition(Number.isFinite(media.currentTime)?media.currentTime:0);
   };
+  const loadError=()=>{
+    setPlaying(false);
+    if(wantsPlayback.current&&navigator.onLine!==false&&[2,3].includes(audio.current.error?.code)&&retries.current++<1){play();return;}
+    setReady(true);needsGesture.current=false;setBlocked(false);
+    setError('Audio interrupted. Tap play to retry.');
+  };
   return <>
-    <audio ref={audio} autoPlay playsInline src={current.src} preload="auto" onCanPlay={()=>{setReady(true);if(wantsPlayback.current)play();}} onEnded={()=>selectTrack(nextTrack(track,1))} onLoadedMetadata={syncTime} onDurationChange={syncTime} onTimeUpdate={syncTime} onPlaying={()=>setPlaying(true)} onPause={()=>{setPlaying(false);if(wantsPlayback.current&&!audio.current.ended){needsGesture.current=true;setBlocked(true);}}} onError={()=>{setPlaying(false);setError('Audio file could not be loaded.');}}/>
+    <audio ref={audio} autoPlay playsInline src={current.src} preload="auto" onCanPlay={()=>{setReady(true);if(wantsPlayback.current)play();}} onEnded={()=>selectTrack(nextTrack(track,1))} onLoadedMetadata={syncTime} onDurationChange={syncTime} onTimeUpdate={syncTime} onPlaying={()=>{setPlaying(true);setError('');}} onPause={()=>{setPlaying(false);if(wantsPlayback.current&&!audio.current.ended){needsGesture.current=true;setBlocked(true);}}} onError={loadError}/>
     {background&&createPortal(<canvas ref={canvas} className="music-backdrop" aria-hidden="true"/>,background)}
     {showPlaylist&&<aside className="music-playlist" id="music-playlist" aria-label="Local music playlist">
       <div className="music-playlist-heading"><span>Playlist · {playlist.length} tracks</span><button onClick={()=>setShowPlaylist(false)} aria-label="Close playlist"><Icon name="x" size={18}/></button></div>

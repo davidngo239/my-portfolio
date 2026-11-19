@@ -13,11 +13,11 @@ import { watchLeaveIntent } from './leave-intent.ts';
 import './mascot.css';
 
 function savedPreference() { try { return localStorage.getItem('bii-mascot-hidden') === 'true'; } catch { return false; } }
-export default function Mascot({ workspace, chapter, goTo, progress, provider }) {
+export default function Mascot({ workspace, chapter, goTo, progress, provider, motion = true }) {
   const layer = useRef(null), body = useRef(null), bubble = useRef(null), engine = useRef(null), detector = useRef(null);
   const sprite = useRef(null), stage = useRef(null), feedback = useRef(null), feedbackText = useRef(null), gameTarget = useRef(null), performer = useRef(null), launcher = useRef(null);
   const hands=useRef(null);
-  const controls = useRef({ hovered: false, chat: false, play:false, busy: false, hidden: savedPreference(), lastInteraction: performance.now(), userTask: false, chapter });
+  const controls = useRef({ hovered: false, hoverUntil: 0, chat: false, play:false, busy: false, hidden: savedPreference(), lastInteraction: performance.now(), userTask: false, chapter });
   const drag = useRef(null), leaveTimer = useRef(null), paused = useRef(null);
   const [hidden, setHidden] = useState(controls.current.hidden), [hovered, setHovered] = useState(false), [chat, setChat] = useState(false);
   const [messages, setMessages] = useState([]), [anchor, setAnchor] = useState({ left: 16, top: 100 }), [assetError, setAssetError] = useState(false);
@@ -51,7 +51,6 @@ export default function Mascot({ workspace, chapter, goTo, progress, provider })
     const stopLeaveWatch=watchLeaveIntent(document,()=>{if(!controls.current.chat&&!controls.current.play&&!drag.current)performer.current?.leave();});
     showCommand();
     detector.current = surfaces; engine.current = pet;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, last = 0, scanAt = 0, savedAt=0, feedbackHeight=80, nextNavigate = performance.now() + config.navigation.interval, disposed = false;
     const persist=()=>{try{savePosition(sessionStorage,pet,innerWidth,innerHeight);}catch{/* Optional storage. */}};
     window.addEventListener('pagehide',persist);
@@ -81,16 +80,15 @@ export default function Mascot({ workspace, chapter, goTo, progress, provider })
       if (!allowed || blocked || state.hidden) {mascotCommands.stop('unavailable');return;}
       if (progress?.transition?.blend < 1) surfaces.dirty = true;
       if (surfaces.dirty && now - scanAt > 250) { surfaces.scan(innerWidth, innerHeight); scanAt = now; }
-      const override = drag.current?.moved ? 'DRAGGING' : state.chat ? state.busy ? 'SPEAKING' : 'CHATTING' : state.play || drag.current || (state.hovered&&mascotCommands.current()?.source!=='user') ? 'HOVERED' : null;
+      const override = drag.current?.moved ? 'DRAGGING' : state.chat ? state.busy ? 'SPEAKING' : 'CHATTING' : state.play || drag.current || (state.hovered&&now<state.hoverUntil&&mascotCommands.current()?.source!=='user') ? 'HOVERED' : null;
       if (override) { if (!paused.current) paused.current = pet.state; pet.state = override; }
       else if (paused.current) { pet.state = paused.current; paused.current = null; }
-      const visual=performer.current.step(dt,now,surfaces.platforms,surfaces.graph,innerWidth,innerHeight,pointerX,motion.matches,!!override,!state.play&&canExplore(document,state.chat,state.lastInteraction,now));
+      const visual=performer.current.step(dt,now,surfaces.platforms,surfaces.graph,innerWidth,innerHeight,pointerX,!motion,!!override,!state.play&&canExplore(document,state.chat,state.lastInteraction,now));
       body.current.style.transform = `translate3d(${pet.x - 32}px,${pet.y - 64}px,0)`;
       if(now-savedAt>1000){persist();savedAt=now;}
-      if(launcher.current){const avoidCorner=pet.x>innerWidth-180&&pet.y>innerHeight-170;launcher.current.style.left=avoidCorner?'12px':'auto';launcher.current.style.right=avoidCorner?'auto':'12px';}
       body.current.dataset.state = pet.state;
       const contact=!!pet.handholds&&!state.chat&&!drag.current?.moved&&(!visual||visual.action==='move_to');
-      const index = contact&&pet.state==='HOVERED'?6:visual?.frame ?? pet.frame(now / 1000, motion.matches);
+      const index = contact&&pet.state==='HOVERED'?6:visual?.frame ?? pet.frame(now / 1000, !motion);
       sprite.current.style.backgroundPosition = `${-index * 64}px 0`;
       sprite.current.style.backgroundImage=`url(${pet.facing<0?config.character.mirroredAtlas:config.character.atlas})`;
       sprite.current.style.transform = `scaleX(${pet.facing})`;
@@ -130,10 +128,10 @@ export default function Mascot({ workspace, chapter, goTo, progress, provider })
       activityEvents.forEach(name => window.removeEventListener(name, activity, true));
       window.removeEventListener('resize', resizeChat);
     };
-  }, [workspace, goTo, progress, placeChat]);
+  }, [workspace, goTo, progress, placeChat, motion]);
   function hover(value) {
     clearTimeout(leaveTimer.current);
-    if (value) { controls.current.hovered = true; setHovered(true); }
+    if (value) { controls.current.hovered = true; controls.current.hoverUntil=performance.now()+2000; setHovered(true); }
     else leaveTimer.current = setTimeout(() => { controls.current.hovered = false; setHovered(false); }, 240);
   }
   function open() {
@@ -196,7 +194,10 @@ export default function Mascot({ workspace, chapter, goTo, progress, provider })
       <button type="button" onClick={open}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg> {config.hoverMessage}</button><button type="button" aria-label="Mở trò chơi của Bii" onClick={openPlay}>✦</button><button type="button" aria-label="Ẩn Bii" onClick={hide}>×</button>
     </div>
     <div ref={feedback} hidden className="mascot-feedback"><small>{commandView?.source==='ai'?'AI đang điều khiển':commandView?.source==='user'?'Chơi cùng bạn':'Bii tự chơi'}</small><span ref={feedbackText} role="status" aria-live="polite"/><button type="button" aria-label="Dừng hành động của Bii" onClick={()=>mascotCommands.stop('user_stop')}>×</button></div>
-    {commandView&&['high_five','catch_star'].includes(commandView.action)&&<button ref={gameTarget} hidden type="button" className={`mascot-game-target game-${commandView.action}`} aria-label={commandView.action==='high_five'?'Đập tay với Bii':'Bắt ngôi sao cùng Bii'} onClick={()=>performer.current.interact()}>{commandView.action==='high_five'?'✋':'★'}</button>}
+    {commandView&&['high_five','catch_star'].includes(commandView.action)&&<button ref={gameTarget} hidden type="button" className={`mascot-game-target game-${commandView.action}`} aria-label={commandView.action==='high_five'?'Đập tay với Bii':'Bắt ngôi sao cùng Bii'} onClick={()=>{
+      performer.current.interact();
+      window.dispatchEvent(new CustomEvent('website-connect:event',{detail:'mascot.'+commandView.action}));
+    }}>{commandView.action==='high_five'?'✋':'★'}</button>}
     {!hidden&&<button ref={launcher} type="button" className="mascot-play-launcher" aria-expanded={play} onClick={play?closePlay:openPlay}>✦ Chơi với Bii</button>}
     {play&&!hidden&&<PlayPanel onPlay={playTrick} onStop={()=>mascotCommands.stop('user_stop')} onClose={closePlay} status={commandStatus} error={playError} left={playLeft}/>}
     {chat && !hidden && <div id="mascot-chat-wrap"><ChatPopup messages={messages} onMessages={setMessages} onClose={close} onMinimize={close} onBusy={setBusy} provider={provider} anchor={anchor}/></div>}

@@ -79,7 +79,8 @@ export class DOMPlatforms {
       const base = String(this.ids.get(element));
       for(const {key,kind,paint} of this.painter.masks(element,e=>visibleElement(e,this.config))){
         if(kind==='text'?!this.config.enableTextClimbing:!this.config.enableElementClimbing)continue;
-        const bounds=paintBounds(paint);if(!bounds||bounds.right-bounds.left<3||bounds.top<68||bounds.top>height-6)continue;
+        paint.clip.top=Math.max(64,paint.clip.top);
+        const bounds=paintBounds(paint);if(!bounds||bounds.right-bounds.left<3||bounds.top>height-6)continue;
         const stamp=`${kind}:${Math.round(bounds.left)}:${Math.round(bounds.top)}:${Math.round(bounds.right)}:${Math.round(bounds.bottom)}`;
         if(seen.has(stamp))continue;seen.add(stamp);
         platforms.push({id:`${base}:${key}`, ...bounds,paint,kind,element});

@@ -212,7 +212,8 @@ export class MascotEngine {
       this.facing = Math.sign(this.vx) || this.facing;
       this.state = this.vy < 0 ? 'JUMPING' : 'FALLING';
       const launch = platforms.find(p => p.id === this.departed);
-      if (launch && (oldY > launch.top + 1 || this.y < launch.top - 1 || this.x < launch.left || this.x > launch.right)) this.departed = null;
+      const launchTop=launch?surfaceTop(launch,this.x):null;
+      if (launch && (launchTop===null || oldY > launchTop + 1 || this.y < launchTop - 1)) this.departed = null;
       if (this.catching && this.target) {
         const gripX = this.grip(this.target, this.approachSide);
         if (Math.abs(this.x - gripX) < 10 && this.y - 52 <= this.target.bottom && this.y >= this.target.top + 24) {
@@ -225,7 +226,9 @@ export class MascotEngine {
     }
     this.handholds=null;
     if(this.walkingTo&&this.target){
-      const goal=this.target,destination=clamp(this.x,goal.left+Math.min(8,(goal.right-goal.left)/2),goal.right-Math.min(8,(goal.right-goal.left)/2)),distance=destination-this.x;
+      const goal=this.target,crest=surfaceCrest(goal,this.x);
+      if(!crest){this.release();return;}
+      const destination=crest.x,distance=destination-this.x;
       this.facing=Math.sign(distance)||this.facing;this.x+=this.facing*Math.min(Math.abs(distance),this.config.movement.speed*dt);
       const top=surfaceTop(goal,this.x);if(top!==null){this.support=goal.id;this.y=top;this.target=null;this.walkingTo=null;this.state='IDLE';this.until=now+.2;}return;
     }
@@ -240,7 +243,7 @@ export class MascotEngine {
     }
     if (!this.target && now >= this.until) {
       const choice = this.random();
-      const links = graph.get(this.support) || [];
+      const links = (graph.get(this.support) || []).filter(link=>this.failedAttempts.count<3||link.target.id!==this.failedAttempts.targetId);
       const score = (link: Connection) => {
         const visited = this.recent.indexOf(link.target.id);
         return (visited < 0 ? 0 : 10000 + visited * 100) + (link.kind === 'climb' ? 0 : link.kind === 'descend' ? 1000 : 2000) +
@@ -248,7 +251,9 @@ export class MascotEngine {
           Math.min(Math.abs(this.x - link.target.left), Math.abs(this.x - link.target.right));
       };
       if (links.length) {
-        const link = [...links].sort((a, b) => score(a) - score(b))[0];
+        const ranked=[...links].sort((a,b)=>score(a)-score(b));
+        const choices=ranked.filter(link=>score(link)<=score(ranked[0])+170);
+        const link=choices[Math.floor(this.random()*choices.length)];
         this.takeLink(link,support!);
         if (link.kind === 'jump') return;
       } else if (choice > .82) {

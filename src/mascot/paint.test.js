@@ -2,14 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ink,paintBounds,surfaceTop,surfaceSide,PaintedGeometry } from './paint.ts';
 import { landing } from './platforms.ts';
+import { navigationGraph } from './platforms.ts';
 import { savePosition,restorePosition } from './continuity.ts';
 import { MascotEngine } from './engine.ts';
 function mask(width,height,pixel){return {width,height,alpha:Uint8Array.from({length:width*height},(_,i)=>pixel(i%width,Math.floor(i/width))?255:0),left:0,top:0,sx:1,sy:1,clip:{left:0,right:width,top:0,bottom:height}};}
+
+test('walking across overlapping silhouettes does not wait forever in an empty column',()=>{
+  const sourcePaint=mask(60,30,()=>true),goalPaint=mask(100,30,x=>x<10||x>80);
+  for(const paint of [sourcePaint,goalPaint]){paint.left=150;paint.top=200;paint.clip={left:0,right:800,top:0,bottom:600};}
+  const source={id:'source',...paintBounds(sourcePaint),paint:sourcePaint},goal={id:'goal',...paintBounds(goalPaint),paint:goalPaint};
+  const floor={id:'floor',left:0,right:800,top:596,bottom:600},platforms=[floor,source,goal],graph=navigationGraph(platforms),pet=new MascotEngine();
+  pet.x=195;pet.y=200;pet.support='source';pet.autonomous=false;
+  assert.equal(pet.seek('goal',platforms,graph),'moving');
+  for(let i=0;i<120&&pet.support!=='goal';i++)pet.step(1/60,i/60,platforms,graph,800,600);
+  assert.equal(pet.support,'goal');assert.ok(pet.x<180);
+});
 test('transparent image padding and empty glyph columns cannot support the mascot',()=>{
   const paint=mask(40,20,(x,y)=>x>=5&&x<=8&&y>=3&&y<=15),surface={...paintBounds(paint),paint};
   assert.deepEqual(paintBounds(paint),{left:5,right:9,top:3,bottom:16});
   assert.equal(surfaceTop(surface,6),3);assert.equal(surfaceTop(surface,30),null);
   assert.equal(landing([{id:'image',...surface}],30,0,20),undefined);
+});
+
+test('descending from a lower painted contour leaves the launch surface and reaches the floor',()=>{
+  const paint=mask(100,80,(x,y)=>y>=(x<40?0:40));paint.left=150;paint.top=200;paint.clip={left:0,right:800,top:0,bottom:600};
+  const launch={id:'contour',...paintBounds(paint),paint},floor={id:'floor',left:0,right:800,top:596,bottom:600};
+  const pet=new MascotEngine();pet.x=220;pet.y=240;pet.support=launch.id;pet.autonomous=false;
+  pet.jump(floor);
+  pet.step(1/60,0,[floor,launch],new Map(),800,600);
+  assert.equal(pet.support,null);assert.ok(pet.y>240);
+  for(let i=1;i<120;i++)pet.step(1/60,i/60,[floor,launch],new Map(),800,600);
+  assert.equal(pet.support,'floor');
 });
 test('hand contact follows the painted silhouette instead of its bounding box',()=>{
   const paint=mask(20,20,(x,y)=>y>=2&&y<=17&&x>=Math.floor(y/3)&&x<=18-Math.floor(y/4)),surface={...paintBounds(paint),paint};
