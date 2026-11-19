@@ -1,18 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
-import { abortable, demoChatProvider } from './chat.ts';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { abortable, chatTextParts, demoChatProvider } from './chat.ts';
 import { mascotConfig } from './config.ts';
+import Icon from '../Icon';
+import { usePanelGestures } from './PanelResize';
 
-export default function ChatPopup({ messages, onMessages, onClose, onMinimize, onBusy, provider = demoChatProvider, anchor }) {
+export default function ChatPopup({ messages, onMessages, onClose, onMinimize, onBusy, provider = demoChatProvider, anchor, pinned, onPin, onLayout, profile, restoring }) {
   const [input, setInput] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const request = useRef(null), inputRef = useRef(null), log = useRef(null), retry = useRef(null);
-  useEffect(() => { inputRef.current?.focus(); return () => { const active = request.current; request.current = null; active?.abort(); onBusy(false); }; }, [onBusy]);
+  const { dragProps, resizeHandles } = usePanelGestures(anchor, onLayout);
+  const name = profile?.name || mascotConfig.character.name;
+  const role = profile?.role || provider.label;
+  const pinLabel = pinned ? 'Bỏ ghim chat' : 'Ghim chat';
+  useEffect(() => { if (!pinned) inputRef.current?.focus(); return () => { const active = request.current; request.current = null; active?.abort(); onBusy(false); }; }, [onBusy]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [messages, busy]);
+  useLayoutEffect(() => {
+    const field = inputRef.current;
+    field.style.height = 'auto';
+    field.style.height = `${field.scrollHeight}px`;
+  }, [input, anchor.width]);
   async function send(text, history = messages) {
-    if (!text.trim() || request.current) return;
+    if (!text.trim() || request.current || restoring) return;
     const controller = new AbortController(); request.current = controller;
     const next = [...history, { role: 'user', content: text.trim().slice(0, 2000) }].slice(-80);
     retry.current = { text, history }; onMessages(next); setInput(''); setError(''); setBusy(true); onBusy(true);
-    const timeout = setTimeout(() => controller.abort(new Error('Phản hồi quá lâu. Hãy thử lại.')), 30000);
+    const timeout = setTimeout(() => controller.abort(new Error('Phản hồi quá lâu. Hãy thử lại.')), provider.timeoutMs ?? 30000);
     let iterator;
     try {
       let content = '';
@@ -37,20 +48,45 @@ export default function ChatPopup({ messages, onMessages, onClose, onMinimize, o
       if (request.current === controller) { request.current = null; setBusy(false); onBusy(false); }
     }
   }
-  return <section className="mascot-chat" role="dialog" aria-modal="false" aria-labelledby="mascot-chat-title" style={{ left: anchor.left, top: anchor.top, height:anchor.height }}
+  return <section className="mascot-chat" role="dialog" aria-modal="false" aria-labelledby="mascot-chat-title" style={anchor}
     onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
-    <div className="mascot-chat-heading"><span className="mascot-chat-avatar" aria-hidden="true" style={{ backgroundImage: `url(${mascotConfig.character.atlas})` }}/><div><strong id="mascot-chat-title">{mascotConfig.character.name} · Studio companion</strong><small>{provider.label}</small></div>
-      <button type="button" aria-label="Thu nhỏ chat" onClick={onMinimize}>−</button><button type="button" aria-label="Đóng chat" onClick={onClose}>×</button></div>
+    <div className="mascot-chat-heading" {...dragProps}>
+      <span className="mascot-chat-avatar" aria-hidden="true"/>
+      <div className="mascot-chat-identity">
+        <h2 id="mascot-chat-title" title={name}>{name}</h2>
+        <p title={role}>{role}</p>
+      </div>
+      <div className="mascot-chat-actions">
+        <button type="button" className="mascot-chat-pin" aria-pressed={pinned} aria-label={pinLabel} title={pinLabel} onClick={onPin}><Icon name="pin" size={14}/></button>
+        <button type="button" aria-label="Thu nhỏ chat" title="Thu nhỏ" onClick={onMinimize}><Icon name="minus" size={14}/></button>
+        <button type="button" className="mascot-chat-close" aria-label="Đóng chat" title="Đóng" onClick={onClose}><Icon name="x" size={14}/></button>
+      </div>
+    </div>
     <div className="mascot-messages" role="log" aria-live="polite" aria-relevant="additions text" ref={log}>
-      {!messages.length && <p className="mascot-welcome">Chào bạn, mình là Bii.<br/>Cùng khám phá studio nhé!</p>}
-      {messages.map((message, index) => <p className={`mascot-message ${message.role}`} key={index}><span>{message.role === 'user' ? 'Bạn' : 'Bii'}</span>{message.content}</p>)}
-      {busy && <p role="status">Bii đang trả lời…</p>}
+      {!messages.length && !restoring && <div className="mascot-welcome"><span className="mascot-chat-avatar" aria-hidden="true"/><strong>Chào bạn, mình là {name}.</strong><p>Bạn muốn trò chuyện hay khám phá studio cùng mình?</p></div>}
+      {messages.map((message, index) => <div className={`mascot-message ${message.role}`} key={index}>
+        {message.role === 'assistant' && <span className="mascot-chat-avatar" aria-hidden="true"/>}
+        <p><span className="mascot-sr">{message.role === 'user' ? 'Bạn: ' : `${name}: `}</span>{message.role === 'user' ? message.content : chatTextParts(message.content).map(({ kind, text }, part) => (
+          kind === 'bold' ? <strong key={part}>{text}</strong> : kind === 'code' ? <code key={part}>{text}</code> : text
+        ))}</p>
+      </div>)}
+      {(busy || restoring) && <p className="mascot-chat-status" role="status">
+        {restoring ? 'Đang tải cuộc trò chuyện' : `${name} đang trả lời`}
+        <span className="mascot-chat-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+      </p>}
     </div>
     {error && <div className="mascot-error" role="alert">{error} <button type="button" onClick={() => send(retry.current.text, retry.current.history)}>Thử lại</button></div>}
-    <form onSubmit={event => { event.preventDefault(); send(input); }}>
-      <label className="mascot-sr" htmlFor="mascot-input">Tin nhắn cho Bii</label>
-      <input id="mascot-input" ref={inputRef} value={input} onChange={event => setInput(event.target.value)} maxLength={2000} autoComplete="off" placeholder="Nói gì với Bii…"/>
-      <button type="submit" disabled={busy || !input.trim()}>Gửi</button>
+    <form className="mascot-composer" onSubmit={event => { event.preventDefault(); send(input); }}>
+      <div className="mascot-composer-field">
+        <label className="mascot-sr" htmlFor="mascot-input">Tin nhắn cho {name}</label>
+        <textarea id="mascot-input" ref={inputRef} rows={1} value={input} onChange={event => setInput(event.target.value)} maxLength={2000} autoComplete="off" placeholder={`Nhắn cho ${name}…`} onKeyDown={event => {
+          if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          event.currentTarget.form.requestSubmit();
+        }}/>
+        <button type="submit" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" disabled={busy || restoring || !input.trim()}><Icon name="arrow-up" size={18}/></button>
+      </div>
     </form>
+    {resizeHandles}
   </section>;
 }

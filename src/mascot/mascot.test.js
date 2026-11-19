@@ -3,7 +3,101 @@ import assert from 'node:assert/strict';
 import { mascotConfig, routeAllowed, canExplore } from './config.ts';
 import { MascotEngine } from './engine.ts';
 import { navigationGraph, landing, DOMPlatforms } from './platforms.ts';
-import { abortable, demoChatProvider } from './chat.ts';
+import { abortable, chatTextParts, demoChatProvider } from './chat.ts';
+
+test('chat formats assistant emphasis and code while leaving HTML as text', () => {
+  assert.deepEqual(chatTextParts('**Chào** `Bii` <img> **'), [
+    { kind: 'bold', text: 'Chào' }, { kind: 'text', text: ' ' },
+    { kind: 'code', text: 'Bii' }, { kind: 'text', text: ' <img> **' },
+  ]);
+});
+import { monitorChatProvider } from './monitor-chat.js';
+import { fitChatLayout, placePlayPanel, readChatLayout, resizeChatLayout, saveChatLayout } from './chat-layout.js';
+
+test('play panel opens above its launcher and fits the space available on mobile', () => {
+  assert.deepEqual(placePlayPanel({ top: 810, right: 1354 }, 1366, 944),
+    { left: 1002, top: 74, width: 352, height: 728 });
+  assert.deepEqual(placePlayPanel({ top: 550, right: 378 }, 390, 684),
+    { left: 26, top: 8, width: 352, height: 534 });
+});
+
+test('a saved chat box fits inside a smaller viewport after reload', () => {
+  assert.deepEqual(fitChatLayout({ left: 490, top: 680, width: 420, height: 510 }, 390, 844),
+    { left: 8, top: 326, width: 374, height: 510 });
+});
+
+test('resizing from the northwest keeps the opposite corner fixed within size limits', () => {
+  const box = { left: 100, top: 100, width: 350, height: 400 };
+  assert.deepEqual(resizeChatLayout(box, 'nw', -200, 300, 800, 600),
+    { left: 8, top: 320, width: 442, height: 180 });
+  assert.deepEqual(resizeChatLayout(box, 'e', 700, 300, 800, 600),
+    { left: 100, top: 100, width: 692, height: 400 });
+});
+
+test('unpinning clears geometry and ignores layouts saved by older versions without a pin', t => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  let stored = null;
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: () => stored, setItem: (_key, value) => { stored = value; }, removeItem: () => { stored = null; },
+  } });
+  t.after(() => { if (original) Object.defineProperty(globalThis, 'localStorage', original); else delete globalThis.localStorage; });
+  const layout = { left: 20, top: 30, width: 400, height: 450, pinned: true };
+  saveChatLayout(layout);
+  assert.deepEqual(readChatLayout(), layout);
+  saveChatLayout(null);
+  assert.equal(stored, null);
+  stored = JSON.stringify({ ...layout, pinned: false });
+  assert.equal(readChatLayout(), null);
+  assert.equal(stored, null);
+});
+
+test('a fresh Bii provider restores only the saved conversation for the assigned agent', async t => {
+  const id = 'a8d2ae4d-215e-496c-9de0-623658587f8d';
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: key => key === 'bii-chat-conversation:site:agent' ? id : null,
+  } });
+  t.after(() => { if (previous) Object.defineProperty(globalThis, 'localStorage', previous); else delete globalThis.localStorage; });
+  const request = async path => {
+    if (path.endsWith('/website-connect')) return Response.json({ sites: [{ _id: 'site', verifiedAt: true, autoAgentId: 'agent' }] });
+    if (path.endsWith('/agents/agent')) return Response.json({ name: 'Bii agent', roleSnapshot: { name: 'Studio assistant' } });
+    if (path.includes('/conversations?')) return Response.json([{ id: 'other', agentId: 'agent' }, { id, agentId: 'agent' }]);
+    assert.equal(path, `/api/v1/chat/conversations/${id}/messages`);
+    return Response.json([{ content: 'Chào', response: 'Chào bạn', status: 'completed' }]);
+  };
+  const provider = monitorChatProvider('site', request), signal = new AbortController().signal;
+  assert.deepEqual(await provider.profile(signal), { name: 'Bii agent', role: 'Studio assistant' });
+  let messages;
+  assert.equal(await provider.restoreHistory(signal, rows => { messages = rows; }), false);
+  assert.deepEqual(messages, [{ role: 'user', content: 'Chào' }, { role: 'assistant', content: 'Chào bạn' }]);
+});
+
+test('Bii chat targets the verified site agent and reuses a turn after an uncertain send', async () => {
+  const submitted = [];
+  const request = async (path, options) => {
+    const body = options.body && JSON.parse(options.body);
+    if (path.endsWith('/website-connect')) return Response.json({ sites: [
+      { _id: 'different-site', verifiedAt: true, autoAgentId: 'different-agent' },
+      { _id: 'bii-site', verifiedAt: true, autoAgentId: 'bii-agent' },
+    ] });
+    if (path.endsWith('/chat/conversations')) {
+      assert.deepEqual(body, { kind: 'agent', agentId: 'bii-agent' });
+      return Response.json({ id: 'bii-conversation', agentId: 'bii-agent' });
+    }
+    assert.equal(path, '/api/v1/chat/messages');
+    submitted.push(body);
+    if (submitted.length === 1) throw new Error('Connection lost');
+    return Response.json({ id: body.id, status: 'completed', response: 'Bii đã kết nối.' });
+  };
+  const provider = monitorChatProvider('bii-site', request);
+  const signal = new AbortController().signal, history = [];
+  await assert.rejects(provider.sendMessage('Chào', history, signal), /Connection lost/);
+  assert.equal(await provider.sendMessage('Chào', history, signal), 'Bii đã kết nối.');
+  assert.deepEqual(submitted[0], submitted[1]);
+  assert.match(submitted[0].content, /^Chào\n\n\[Ngữ cảnh từ giao diện portfolio\]/);
+  assert.match(submitted[0].content, /siteId bii-site/);
+  assert.match(submitted[0].content, /mascot\.dance/);
+});
 
 const floor = { id:'floor',left:0,right:800,top:510,bottom:530 };
 const card = { id:'card',left:150,right:300,top:380,bottom:500 };

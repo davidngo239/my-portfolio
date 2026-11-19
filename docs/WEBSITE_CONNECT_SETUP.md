@@ -18,7 +18,7 @@ Portfolio đã chứa `public/website-connect/connect.js` và adapter Bii. Có t
 Website cung cấp `window.websiteConnectAdapter` với `actions()`, `execute(name, input)` và tùy chọn `stop()`. Adapter kiểm tra tham số và trả `{ state: 'completed' | 'failed', result }`. Phát `CustomEvent('website-connect:event', { detail: 'ten-su-kien' })` trên `window` để gửi sự kiện. Với Content Security Policy, cho phép origin của script trong `script-src` và origin Monitor trong `connect-src`.
 
 - `connections` trả về tab online và action được adapter công bố.
-- `send` nhận `tabId` và action. Bii có `mascot.actions`, `mascot.targets`, `mascot.status` và `mascot.run`.
+- `send` nhận `tabId`, tên action và `input`. Dùng `mascot.actions` với `{}` để lấy mã, tên và mô tả các trò. Gọi từng trò trực tiếp bằng mã đã công bố, ví dụ `mascot.wave`, `mascot.stand_still` hoặc `mascot.resume_movement` với `{}`. `mascot.run` vẫn nhận `{ action: 'wave' }`. Agent tự chọn hành động để gọi.
 - `result` đọc theo `actionId`. `submitted` nghĩa là đã nhận lệnh. `completed` nghĩa là tab đã thực hiện và gửi kết quả.
 - `events` đọc sự kiện gần đây của tab, ví dụ đập tay và bắt sao.
 

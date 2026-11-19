@@ -21,19 +21,30 @@ export const mascotTricks = [
   { id:'follow_pointer', label:'Dụ Bii chạy theo', detail:'Đi theo con trỏ trong bề mặt đang đứng', duration:12000, pose:'WALKING_RIGHT', message:'Bạn đi đâu? Cho mình theo với!' },
   { id:'catch_star', label:'Đuổi ngôi sao', detail:'Chạm sao để Bii chạy đến bắt', duration:15000, pose:'RUNNING', message:'Bắt được sao là có quà! Chạm ngôi sao đi.' },
 ] as const;
+export const movementActions = [
+  { id:'stand_still', label:'Đứng im', detail:'Giữ nguyên vị trí cho đến khi được cho đi lại.' },
+  { id:'resume_movement', label:'Đi lại', detail:'Cho Bii tự đi khám phá tiếp.' },
+] as const;
+export const mascotActionCatalog = [
+  ...mascotTricks,
+  ...movementActions,
+  { id:'say', label:'Nói', detail:'Hiện lời thoại từ trường text.' },
+  { id:'move_to', label:'Đi đến', detail:'Đi đến targetId từ mascot.targets, hoặc tọa độ x và y.' },
+].map(({ id, label, detail }) => ({ id, label, detail, name:`mascot.${id}` }));
 export type TrickId = typeof mascotTricks[number]['id'];
 export type MascotCommand = { action: TrickId; durationMs?: number } | { action:'say'; text:string; durationMs?:number } |
+  { action:'stand_still' | 'resume_movement' } |
   { action:'move_to'; targetId:string } | { action:'move_to'; x:number; y:number };
 export type CommandSource = 'ai' | 'user' | 'default';
 export interface CommandResult { id:string; status:'completed'|'cancelled'|'timeout'|'unreachable'|'busy'; reason?:string }
 export interface MascotTarget { id:string; type:string; left:number; right:number; top:number; bottom:number }
 export interface ActiveCommand { id:string; command:MascotCommand; source:CommandSource; elapsed:number; duration:number; started:boolean; interacted:boolean }
-const actions = new Set<string>([...mascotTricks.map(trick=>trick.id), 'say', 'move_to']);
+const actions = new Set<string>(mascotActionCatalog.map(action=>action.id));
 export function validateCommand(input: unknown): MascotCommand {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('Lệnh phải là một object.');
   const command = input as Record<string, unknown>;
   if (typeof command.action !== 'string' || !actions.has(command.action)) throw new TypeError('Hành động không được hỗ trợ.');
-  const allowed = command.action === 'move_to' ? ['action','targetId','x','y'] : command.action === 'say' ? ['action','text','durationMs'] : ['action','durationMs'];
+  const allowed = command.action === 'move_to' ? ['action','targetId','x','y'] : command.action === 'say' ? ['action','text','durationMs'] : command.action === 'stand_still' || command.action === 'resume_movement' ? ['action'] : ['action','durationMs'];
   if (Object.keys(command).some(key=>!allowed.includes(key))) throw new TypeError('Lệnh có trường không được hỗ trợ.');
   if (command.durationMs !== undefined && (typeof command.durationMs !== 'number' || !Number.isInteger(command.durationMs) || command.durationMs < 1000 || command.durationMs > 20000)) throw new TypeError('Thời lượng phải từ 1000 đến 20000 ms.');
   if (command.action === 'say' && (typeof command.text !== 'string' || !command.text.trim() || command.text.length > 200)) throw new TypeError('Lời nói phải từ 1 đến 200 ký tự.');
@@ -50,23 +61,31 @@ export class MascotCommandController {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private serial = 0;
   private listeners = new Set<()=>void>();
-  private available: (()=>boolean) | null = null;
+  private available: ((command:MascotCommand)=>boolean) | null = null;
+  holding = false;
   private targets: (()=>MascotTarget[]) = ()=>[];
-  connect(available: ()=>boolean, targets: ()=>MascotTarget[]) {
+  connect(available: (command:MascotCommand)=>boolean, targets: ()=>MascotTarget[]) {
     if (this.available) throw new Error('Mascot controller đã được kết nối.');
     this.available = available; this.targets = targets;
     return () => { this.stop('unmounted'); this.available = null; this.targets = ()=>[]; };
   }
   subscribe(listener: ()=>void) { this.listeners.add(listener); return ()=>{this.listeners.delete(listener);}; }
   current() { return this.active; }
-  getStatus() { return this.active ? { id:this.active.id, mode:'controlled', action:this.active.command.action, source:this.active.source } : { mode:'default' }; }
+  getStatus() { return this.active ? { id:this.active.id, mode:'controlled', action:this.active.command.action, source:this.active.source } : this.holding ? { mode:'holding', action:'stand_still' } : { mode:'default' }; }
   getTargets() { return this.targets().map(target=>({...target})); }
   run(input:unknown, source:CommandSource = 'ai'): Promise<CommandResult> {
     let command: MascotCommand;
     try { command = validateCommand(input); } catch (error) { return Promise.reject(error); }
-    if (!this.available?.()) return Promise.reject(new Error('Bii đang bận tương tác hoặc không có trên trang này.'));
+    if (!this.available?.(command)) return Promise.reject(new Error('Bii đang bận tương tác hoặc không có trên trang này.'));
     const id = `bii-${++this.serial}`;
     if (this.active?.source === 'user' && source !== 'user') return Promise.resolve({ id, status:'busy', reason:'user_has_control' });
+    if (command.action === 'stand_still' || command.action === 'resume_movement') {
+      this.stop('replaced');
+      this.holding = command.action === 'stand_still';
+      this.notify();
+      return Promise.resolve({ id, status:'completed' });
+    }
+    if (this.holding) return Promise.resolve({ id, status:'busy', reason:'standing_still' });
     this.stop('replaced');
     const trick = mascotTricks.find(item=>item.id===command.action);
     const duration = command.action === 'move_to' ? 60000 : command.durationMs ?? trick?.duration ?? 3500;
@@ -93,9 +112,9 @@ export class MascotCommandController {
 }
 export const mascotCommands = new MascotCommandController();
 export const mascotToolDefinition = {
-  name:'control_mascot', description:'Điều khiển Bii bằng hành động được hỗ trợ. Lệnh hữu hạn; Bii tự khám phá lại khi xong. Lấy targetId mới từ getTargets trước khi di chuyển.',
+  name:'control_mascot', description:'Điều khiển Bii. stand_still giữ nguyên vị trí đến khi gọi resume_movement. Lấy targetId mới từ getTargets trước khi di chuyển.',
   parameters:{ type:'object', additionalProperties:false, required:['action'], properties:{
-    action:{ type:'string',enum:[...actions] }, durationMs:{type:'integer',minimum:1000,maximum:20000,description:'Chỉ dùng cho trò biểu diễn hoặc say; không dùng cho move_to.'},
+    action:{ type:'string',enum:[...actions],description:'stand_still giữ Bii tại chỗ. resume_movement cho Bii tự đi lại. Hai hành động này chỉ nhận trường action.' }, durationMs:{type:'integer',minimum:1000,maximum:20000,description:'Chỉ dùng cho trò biểu diễn hoặc say.'},
     targetId:{type:'string',maxLength:80,description:'Dùng riêng với move_to; ID từ getTargets, không phải CSS selector.'}, x:{type:'number',minimum:0,maximum:20000,description:'Điểm trong viewport; dùng cùng y thay cho targetId.'}, y:{type:'number',minimum:0,maximum:20000}, text:{type:'string',minLength:1,maxLength:200,description:'Chỉ dùng với say; hiển thị như văn bản thường.'},
   } },
 };

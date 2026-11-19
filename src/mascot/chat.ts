@@ -1,4 +1,13 @@
 export interface ChatMessage { role: 'user' | 'assistant'; content: string }
+
+// shortcut: only inline bold and code, upgrade to a Markdown renderer for rich documents.
+export function chatTextParts(text: string) {
+  return text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).flatMap((part, index) => {
+    if (!part) return [];
+    if (index % 2 === 0) return [{ kind: 'text', text: part }];
+    return part.startsWith('**') ? [{ kind: 'bold', text: part.slice(2, -2) }] : [{ kind: 'code', text: part.slice(1, -1) }];
+  });
+}
 export interface MascotChatProvider {
   label: string;
   sendMessage(message: string, history: ChatMessage[], signal: AbortSignal): Promise<string>;

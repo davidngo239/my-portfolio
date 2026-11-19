@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MascotCommandController, mascotTricks, validateCommand } from './commands.ts';
+import { MascotCommandController, mascotToolDefinition, mascotTricks, movementActions, validateCommand } from './commands.ts';
+import { createBiiAdapter } from '../website-connect/bii-adapter.js';
 import { MascotEngine } from './engine.ts';
 import { navigationGraph } from './platforms.ts';
 import { MascotPerformer } from './performance.ts';
@@ -12,6 +13,37 @@ function setup(t) {
   t.after(controller.connect(()=>true,()=>[{id:'floor',type:'floor',left:0,right:800,top:510,bottom:530}]));
   return controller;
 }
+test('Website Connect advertises each game and movement action by its shared name', async () => {
+  const executed = [];
+  const adapter = createBiiAdapter(() => ({
+    getToolDefinition: () => mascotToolDefinition,
+    run: async input => { executed.push(validateCommand(input)); return { status: 'completed' }; },
+  }));
+  const advertised = adapter.actions();
+  assert.ok(advertised.length <= 30);
+  const { result } = await adapter.execute('mascot.actions');
+  for (const { id, label } of [...mascotTricks, ...movementActions]) {
+    const name = `mascot.${id}`;
+    assert.ok(advertised.includes(name));
+    assert.equal(result.catalog.find(action => action.name === name)?.label, label);
+    assert.equal((await adapter.execute(name, {})).state, 'completed');
+    assert.deepEqual(executed.at(-1), { action: id });
+  }
+  await assert.rejects(adapter.execute('mascot.wave', { action: 'stand_still' }), /Invalid Bii action/);
+});
+test('stand still freezes the current position until movement is resumed', async t => {
+  const controller = setup(t), pet = new MascotEngine(() => .5);
+  const performer = new MascotPerformer(pet, controller);
+  const floor = { id: 'floor', left: 0, right: 800, top: 510, bottom: 530 };
+  pet.y = 510; pet.support = 'floor';
+  assert.equal((await controller.run({ action: 'stand_still' })).status, 'completed');
+  performer.step(.05, 10000, [floor], new Map(), 800, 600, 0, false, false, true);
+  assert.equal(pet.x, 100);
+  assert.equal((await controller.run({ action: 'wave' })).reason, 'standing_still');
+  await controller.run({ action: 'resume_movement' });
+  performer.step(.05, 10050, [floor], new Map(), 800, 600, 0, false, false, true);
+  assert.ok(pet.x > 100);
+});
 test('catalog has distinct named tricks and rejects arbitrary input',()=>{
   assert.equal(new Set(mascotTricks.map(t=>t.id)).size,21);
   for(const command of [null,[],{action:'eval',code:'alert(1)'},{action:'wave',source:'user'},{action:'wave',durationMs:Infinity},{action:'say',text:'x'.repeat(201)},{action:'move_to',x:NaN,y:1},{action:'move_to',targetId:'floor',x:1,y:1}])assert.throws(()=>validateCommand(command));

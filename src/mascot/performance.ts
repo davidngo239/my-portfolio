@@ -30,7 +30,7 @@ export class MascotPerformer {
     const active=this.controller.current();if(active){this.reactionId=active.id;this.reactionText='Ơ, bạn đi rồi hả? Lần sau quay lại chơi với Bii nha!';}
   }
   step(dt:number,now:number,platforms:Platform[],graph:Map<string,Connection[]>,width:number,height:number,pointerX:number,reduced:boolean,paused:boolean,allowIdle:boolean) {
-    if(paused)return null;
+    if(paused || this.controller.holding)return null;
     const pet=this.pet, controller=this.controller;
     let active=controller.current();
     const failure=pet.failedAttempts;
