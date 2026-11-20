@@ -18,8 +18,8 @@ import { credentialTarget } from './credential-carousel';
 import { credentialExhibits } from './credential-art';
 import './website-connect/bii-adapter';
 import { monitorChatProvider } from './mascot/monitor-chat';
-const biiChat = import.meta.env.DEV && import.meta.env.VITE_WEBSITE_CONNECT_SITE_ID
-  ? monitorChatProvider(import.meta.env.VITE_WEBSITE_CONNECT_SITE_ID)
+const biiChat = import.meta.env.VITE_WEBSITE_CONNECT_SITE_ID || document.querySelector('script[data-monitor-url][data-site-id]')
+  ? monitorChatProvider(import.meta.env.VITE_WEBSITE_CONNECT_SITE_ID, fetch, { allowOwnerFallback: import.meta.env.DEV })
   : undefined;
 const SceneCanvas=lazy(()=>import('./SceneCanvas'));
 const Mascot=lazy(()=>import('./mascot/Mascot'));

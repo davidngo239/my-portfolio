@@ -6,10 +6,18 @@ import { usePanelGestures } from './PanelResize';
 
 export default function ChatPopup({ messages, onMessages, onClose, onMinimize, onBusy, provider = demoChatProvider, anchor, pinned, onPin, onLayout, profile, restoring }) {
   const [input, setInput] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
   const request = useRef(null), inputRef = useRef(null), log = useRef(null), retry = useRef(null);
   const { dragProps, resizeHandles } = usePanelGestures(anchor, onLayout);
   const name = profile?.name || mascotConfig.character.name;
   const role = profile?.role || provider.label;
+  const loginRequired = errorCode === 'WEBSITE_LOGIN_REQUIRED' || provider.signInRequired?.();
+  const signInAvailable = provider.signInAvailable?.();
+  async function signIn() {
+    setSigningIn(true);
+    try { await provider.signIn(); } catch (failure) { setError(failure.message); setSigningIn(false); }
+  }
   const pinLabel = pinned ? 'Bỏ ghim chat' : 'Ghim chat';
   useEffect(() => { if (!pinned) inputRef.current?.focus(); return () => { const active = request.current; request.current = null; active?.abort(); onBusy(false); }; }, [onBusy]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [messages, busy]);
@@ -22,7 +30,7 @@ export default function ChatPopup({ messages, onMessages, onClose, onMinimize, o
     if (!text.trim() || request.current || restoring) return;
     const controller = new AbortController(); request.current = controller;
     const next = [...history, { role: 'user', content: text.trim().slice(0, 2000) }].slice(-80);
-    retry.current = { text, history }; onMessages(next); setInput(''); setError(''); setBusy(true); onBusy(true);
+    retry.current = { text, history }; onMessages(next); setInput(''); setError(''); setErrorCode(''); setBusy(true); onBusy(true);
     const timeout = setTimeout(() => controller.abort(new Error('Phản hồi quá lâu. Hãy thử lại.')), provider.timeoutMs ?? 30000);
     let iterator;
     try {
@@ -41,7 +49,11 @@ export default function ChatPopup({ messages, onMessages, onClose, onMinimize, o
       }
       retry.current = null;
     } catch (failure) {
-      if (request.current === controller) setError(controller.signal.reason?.message || failure.message || 'Không gửi được tin nhắn.');
+      if (request.current === controller) {
+        setErrorCode(failure.code || '');
+        const label = controller.signal.reason?.message || failure.message || 'Không gửi được tin nhắn.';
+        setError(failure.resetAt ? `${label} Thử lại lúc ${new Date(failure.resetAt).toLocaleString('vi-VN')}.` : label);
+      }
     } finally {
       clearTimeout(timeout);
       if (iterator?.return) Promise.resolve(iterator.return()).catch(() => {});
@@ -75,7 +87,15 @@ export default function ChatPopup({ messages, onMessages, onClose, onMinimize, o
         <span className="mascot-chat-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
       </p>}
     </div>
-    {error && <div className="mascot-error" role="alert">{error} <button type="button" onClick={() => send(retry.current.text, retry.current.history)}>Thử lại</button></div>}
+    {error && <div className="mascot-error" role="alert">{error}
+      {retry.current && !loginRequired && !['WEBSITE_SITE_LIMIT', 'WEBSITE_WORKSPACE_LIMIT', 'WEBSITE_VISITOR_LIMIT', 'WEBSITE_NETWORK_LIMIT'].includes(errorCode) &&
+        <button type="button" onClick={() => send(retry.current.text, retry.current.history)}>Thử lại</button>}
+    </div>}
+    {signInAvailable && <div className="mascot-error">
+      <button type="button" disabled={signingIn} onClick={() => void signIn()}>
+        {loginRequired ? 'Đăng nhập để chat' : errorCode === 'WEBSITE_VISITOR_LIMIT' ? 'Đăng nhập để dùng thêm' : 'Đăng nhập'}
+      </button>
+    </div>}
     <form className="mascot-composer" onSubmit={event => { event.preventDefault(); send(input); }}>
       <div className="mascot-composer-field">
         <label className="mascot-sr" htmlFor="mascot-input">Tin nhắn cho {name}</label>
@@ -84,7 +104,7 @@ export default function ChatPopup({ messages, onMessages, onClose, onMinimize, o
           event.preventDefault();
           event.currentTarget.form.requestSubmit();
         }}/>
-        <button type="submit" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" disabled={busy || restoring || !input.trim()}><Icon name="arrow-up" size={18}/></button>
+        <button type="submit" aria-label="Gửi tin nhắn" title="Gửi tin nhắn" disabled={busy || restoring || loginRequired || !input.trim()}><Icon name="arrow-up" size={18}/></button>
       </div>
     </form>
     {resizeHandles}

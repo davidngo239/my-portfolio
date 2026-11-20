@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ command, mode }) => {
-  const { VITE_WEBSITE_CONNECT_URL: monitorUrl, VITE_WEBSITE_CONNECT_SITE_ID: siteId } = loadEnv(mode, process.cwd(), 'VITE_');
+  const { VITE_WEBSITE_CONNECT_URL: monitorUrl, VITE_WEBSITE_CONNECT_SITE_ID: siteId, VITE_WEBSITE_CONNECT_PROOF: proof } = loadEnv(mode, process.cwd(), 'VITE_');
   const websiteConnect = {
     name: 'website-connect-embed',
     transformIndexHtml() {
@@ -10,7 +10,7 @@ export default defineConfig(({ command, mode }) => {
         tag: 'script',
         attrs: { defer: true, src: '/website-connect/connect.js', 'data-monitor-url': monitorUrl, 'data-site-id': siteId },
         injectTo: 'head',
-      }] : [];
+      }, ...(proof ? [{ tag: 'meta', attrs: { name: 'coolkits-site-verification', content: proof }, injectTo: 'head' }] : [])] : [];
     },
   };
   return {

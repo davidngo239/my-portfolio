@@ -35,6 +35,8 @@ export default function Mascot({ workspace, chapter, goTo, progress, provider, m
   const [commandStatus,setCommandStatus]=useState({mode:'default'}),[commandView,setCommandView]=useState(null);
   const setBusy = useCallback(value => { controls.current.busy = value; }, []);
   useEffect(() => {
+    if (!chat) return;
+    setRestoring(!!provider?.restoreHistory);
     const controller = new AbortController(), { signal } = controller;
     let timer;
     provider?.profile?.(signal).then(setProfile).catch(() => {});
@@ -46,7 +48,7 @@ export default function Mascot({ workspace, chapter, goTo, progress, provider, m
     };
     void restore();
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [provider]);
+  }, [provider, chat]);
   useEffect(() => { if (pinned) saveChatLayout({ ...anchor, pinned }); }, [anchor, pinned]);
   useEffect(() => { if (playPinned) saveChatLayout({ ...playAnchor, pinned: true }, playLayoutKey); }, [playAnchor, playPinned]);
   function pinPlay(value) {
