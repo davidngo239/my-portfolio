@@ -104,7 +104,7 @@ export default function Sunlight({ motion,progress }) {
     <group ref={root} name="daylight-journey">
     <mesh position={[0,0,-21]} renderOrder={-20}><planeGeometry args={[frame.width*1.15,frame.height*1.15]}/><shaderMaterial uniforms={uniforms} vertexShader={vertex} fragmentShader={atmosphere} transparent blending={AdditiveBlending} depthWrite={false} depthTest={false} toneMapped={false}/></mesh>
     <mesh ref={sunMesh} name="half-sun" renderOrder={-19}><sphereGeometry args={[frame.height*(small?.15:.19),64,40]}/><shaderMaterial uniforms={uniforms} vertexShader={vertex} fragmentShader={solar} transparent blending={AdditiveBlending} depthWrite={false} toneMapped={false}/></mesh>
-    <mesh ref={moonMesh} name="moon" position={[moonFrame.width*.92,moonFrame.height*.30,-33]} rotation={[0,-1.2,.15]} renderOrder={-19}><sphereGeometry args={[moonFrame.height*(small?.105:.14),64,40]}/><shaderMaterial uniforms={uniforms} vertexShader={vertex} fragmentShader={lunar} transparent depthWrite={false} toneMapped={false}/></mesh>
+    <mesh ref={moonMesh} name="moon" userData={{ mascotContact: false }} position={[moonFrame.width*.92,moonFrame.height*.30,-33]} rotation={[0,-1.2,.15]} renderOrder={-19}><sphereGeometry args={[moonFrame.height*(small?.105:.14),64,40]}/><shaderMaterial uniforms={uniforms} vertexShader={vertex} fragmentShader={lunar} transparent depthWrite={false} toneMapped={false}/></mesh>
     <instancedMesh ref={drops} name="morning-dew" args={[null,null,count]} frustumCulled={false}><sphereGeometry args={[1,20,14]}/><shaderMaterial uniforms={uniforms} vertexShader={vertex} fragmentShader={droplet} transparent depthWrite={false} toneMapped={false}/></instancedMesh>
   </group></>;
 }

@@ -45,7 +45,7 @@ export default function NightSky({ alpha,moonGroup,motion,frame }) {
   return <>
     <points ref={stars} name="night-stars"><bufferGeometry><bufferAttribute attach="attributes-position" args={[positions,3]}/></bufferGeometry><pointsMaterial size={.038} color="#d1e0ff" transparent depthWrite={false} fog={false} blending={AdditiveBlending}/></points>
     <mesh ref={haze} position={[0,4,-45]} renderOrder={-18} name="milky-way"><planeGeometry args={[92,48]}/><shaderMaterial uniforms={{alpha:{value:0}}} vertexShader={planeVertex} fragmentShader={nebula} transparent depthWrite={false} fog={false} blending={AdditiveBlending}/></mesh>
-    <group ref={orbit} name="lunar-orbital-stations">
+    <group ref={orbit} name="lunar-orbital-stations" userData={{ mascotContact: false }}>
       <mesh rotation={[.7,.15,-.2]} scale={[1,.75,1]}><torusGeometry args={[frame.height*.21,.006,6,140]}/><meshBasicMaterial color="#688cb3" transparent opacity={.25} fog={false}/></mesh>
       {[0,1,2,3,4].map(i=><mesh key={`rock${i}`} position={[Math.cos(i*1.3)*frame.height*.24,Math.sin(i*1.3)*frame.height*.07,Math.sin(i)*2]} rotation={[i,.5,i]}><icosahedronGeometry args={[.08+(i%3)*.035,0]}/><meshStandardMaterial color="#7a8597" emissive="#33435c" emissiveIntensity={.4} roughness={.85} fog={false}/></mesh>)}
       {[0,1,2].map(i=><group key={i} ref={g=>{stations.current[i]=g;}}><Station index={i}/></group>)}

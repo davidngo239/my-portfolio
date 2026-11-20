@@ -26,7 +26,7 @@ function Portal({ motion }) {
     dust.current.rotation.y = time.current * .018;
   });
   return <>
-    <group position={isCompactViewport(size.width,size.height) ? [0, 1, -1] : [-2.65, .3, -1]} scale={isCompactViewport(size.width,size.height) ? .7 : 1} rotation={[0, .15, -.1]}>
+    <group userData={{ mascotContact: false }} position={isCompactViewport(size.width,size.height) ? [0, 1, -1] : [-2.65, .3, -1]} scale={isCompactViewport(size.width,size.height) ? .7 : 1} rotation={[0, .15, -.1]}>
       <mesh><torusGeometry args={[2.8, .025, 12, 160]}/><meshBasicMaterial color={[1.5, .15, 3]}/></mesh>
       <mesh rotation={[0, 0, .3]}><torusGeometry args={[3.04, .008, 8, 160, 4.6]}/><meshBasicMaterial color="#635092"/></mesh>
       <group ref={orbit} name="studio-orbit">

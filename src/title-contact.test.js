@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
-import { Mesh,PerspectiveCamera,BoxGeometry,InstancedMesh,MeshBasicMaterial,Matrix4 } from 'three';
+import { Mesh,PerspectiveCamera,BoxGeometry,InstancedMesh,Group,MeshBasicMaterial,Matrix4 } from 'three';
 import { readFileSync } from 'node:fs';
 import { createTitleWord } from './title-geometry.js';
 import { projectedLetter,publishTitleContacts,titleContacts,clearTitleContacts } from './title-contact.js';
@@ -15,7 +15,11 @@ test('scene contacts preserve mesh/instance identities, bounded masks and viewpo
     const attributes=new Map(),canvas={clientWidth:800,clientHeight:600,hasAttribute:key=>attributes.has(key),setAttribute:(key,value)=>attributes.set(key,value),removeAttribute:key=>attributes.delete(key),dispatchEvent(){},getBoundingClientRect:()=>({left:50,top:30,right:1650,bottom:1230,width:1600,height:1200})};
     const camera=new PerspectiveCamera(35,800/600,.1,40);camera.position.z=3;camera.updateMatrixWorld();
     mesh.setMatrixAt(0,new Matrix4().makeTranslation(-.6,0,0));mesh.setMatrixAt(1,new Matrix4().makeTranslation(.6,0,0));mesh.updateMatrixWorld();
-    publishTitleContacts(canvas,[mesh],camera,'object');
+    const backdrop=new Group(),icons=new Group(),icon=new Mesh(geometry,material),moon=new Mesh(geometry,material);
+    backdrop.userData.mascotContact=false;
+    moon.userData.mascotContact=false;
+    backdrop.add(icons);icons.add(icon);backdrop.updateMatrixWorld();moon.updateMatrixWorld();
+    publishTitleContacts(canvas,[mesh,icon,moon],camera,'object');
     const first=titleContacts(canvas);
     assert.equal(first.length,2);assert.notEqual(first[0].key,first[1].key);
     assert.ok(first.every(({kind,paint})=>kind==='object'&&paint.width<=256&&paint.height<=256&&paint.sx>=2&&paint.sy>=2));

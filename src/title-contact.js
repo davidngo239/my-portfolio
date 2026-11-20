@@ -15,7 +15,13 @@ export function projectedLetter(mesh,camera,width,height,matrix=mesh.matrixWorld
 }
 export function publishTitleContacts(canvas,meshes,camera,kind='text'){
   const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
-  const instances=meshes.filter(mesh=>mesh.visible).flatMap(mesh=>{
+  const instances=meshes.filter(mesh=>{
+    if(!mesh.visible)return false;
+    for(let object=mesh;object;object=object.parent){
+      if(object.userData.mascotContact===false)return false;
+    }
+    return true;
+  }).flatMap(mesh=>{
     if(!mesh.isInstancedMesh)return [{mesh,matrix:mesh.matrixWorld,key:mesh.uuid}];
     return Array.from({length:mesh.count},(_,i)=>{const matrix=new Matrix4();mesh.getMatrixAt(i,matrix);return {mesh,matrix:matrix.premultiply(mesh.matrixWorld),key:`${mesh.uuid}-${i}`};});
   });
