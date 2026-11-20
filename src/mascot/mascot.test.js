@@ -94,9 +94,8 @@ test('Bii chat targets the verified site agent and reuses a turn after an uncert
   await assert.rejects(provider.sendMessage('Chào', history, signal), /Connection lost/);
   assert.equal(await provider.sendMessage('Chào', history, signal), 'Bii đã kết nối.');
   assert.deepEqual(submitted[0], submitted[1]);
-  assert.match(submitted[0].content, /^Chào\n\n\[Ngữ cảnh từ giao diện portfolio\]/);
-  assert.match(submitted[0].content, /siteId bii-site/);
-  assert.match(submitted[0].content, /mascot\.dance/);
+  assert.equal(submitted[0].content, 'Chào');
+
 });
 
 const floor = { id:'floor',left:0,right:800,top:510,bottom:530 };

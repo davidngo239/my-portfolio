@@ -1,9 +1,28 @@
-import { mascotActionCatalog } from '../mascot/commands.ts';
+import { mascotActionCatalog, mascotToolDefinition } from '../mascot/commands.ts';
 
 const actions = ['mascot.actions', 'mascot.targets', 'mascot.status', 'mascot.run', ...mascotActionCatalog.map(action => action.name)];
 
+const { durationMs, text, targetId, x, y } = mascotToolDefinition.parameters.properties;
+const object = (properties = {}, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+export const mascotManifest = {
+  version: 1,
+  actions: [
+    ...mascotActionCatalog.map(({ id, name, label, detail }) => ({
+      id: name, description: label + '. ' + detail,
+      inputSchema: id === 'move_to' ? {
+        type: 'object',
+        oneOf: [object({ targetId }, ['targetId']), object({ x, y }, ['x', 'y'])],
+      } : id === 'say' ? object({ text, durationMs }, ['text'])
+        : ['stand_still', 'resume_movement'].includes(id) ? object() : object({ durationMs }),
+    })),
+    { id: 'mascot.targets', description: 'Đọc những mục tiêu hiện có trên trang để lấy targetId.', inputSchema: object() },
+    { id: 'mascot.status', description: 'Đọc trạng thái và hành động hiện giờ của nhân vật.', inputSchema: object() },
+  ],
+};
+
 export function createBiiAdapter(getMascot) {
   return {
+    version: mascotManifest.version,
     actions: () => getMascot() ? actions.slice() : [],
     stop: () => getMascot()?.stop(),
     async execute(name, input = {}) {
@@ -22,4 +41,7 @@ export function createBiiAdapter(getMascot) {
   };
 }
 
-if (typeof window !== 'undefined') window.websiteConnectAdapter = createBiiAdapter(() => window.biiMascot);
+if (typeof window !== 'undefined') {
+  window.websiteConnectAdapter = createBiiAdapter(() => window.biiMascot);
+  window.websiteConnectManifest = mascotManifest;
+}

@@ -1,6 +1,6 @@
 const contextMarker = '\n\n[Ngữ cảnh từ giao diện portfolio]\n';
 
-export function monitorChatProvider(siteId, request = fetch) {
+function ownerChatProvider(siteId, request) {
   let conversation;
   const pending = new WeakMap();
 
@@ -64,12 +64,8 @@ export function monitorChatProvider(siteId, request = fetch) {
       conversation = await restore(agentId, signal) ?? await api('/chat/conversations', signal, { kind: 'agent', agentId });
       const conversationId = conversation.id;
       save(agentId, conversationId);
-      const content = message.trim() + contextMarker + [
-        'Người dùng đang trò chuyện với bạn qua nhân vật tương tác trong portfolio, có thể biểu diễn trên trang bằng plugin Website Connect.',
-        `Khi cần điều khiển nhân vật, tìm tool Website Connect theo mô tả trong catalog, gọi connections để lấy tab online của siteId ${siteId} và dùng tabId thực nhận được.`,
-        'Dùng send với tên hành động có trong capabilities và input phù hợp. Ví dụ mascot.dance với input {} là nhảy múa. mascot.actions trả danh mục tên và mô tả các trò.',
-        'Bạn tự quyết định có dùng tool và chọn hành động nào. Nếu đã gửi hành động, kiểm tra result bằng cùng tabId và actionId do send trả về. Chỉ xác nhận đã thực hiện khi trạng thái là completed.',
-      ].join('\n');
+      const content = message.trim();
+
       let turn = pending.get(history);
       if (turn?.conversationId !== conversationId || turn.content !== content) {
         turn = { id: crypto.randomUUID(), conversationId, content };
@@ -86,6 +82,63 @@ export function monitorChatProvider(siteId, request = fetch) {
       pending.delete(history);
       if (row.status === 'completed' && row.response?.trim()) return row.response;
       throw new Error(row.activity || 'Agent chưa trả lời.');
+    },
+  };
+}
+
+export function monitorChatProvider(siteId, request = fetch) {
+  const owner = ownerChatProvider(siteId, request);
+  const pending = new WeakMap();
+  async function sdk(signal) {
+    const connection = globalThis.window?.coolkitsAgentWeb;
+    if (!connection) return null;
+    try {
+      const profile = await connection.getProfile();
+      signal.throwIfAborted();
+      return { connection, profile };
+    } catch (error) {
+      if (error.code === 'WEBSITE_CHAT_DISABLED') return null;
+      throw error;
+    }
+  }
+  const active = row => ['queued', 'running'].includes(row?.status);
+  return {
+    label: 'Coolkits · AI Automation',
+    timeoutMs: 120000,
+    async profile(signal) {
+      return (await sdk(signal))?.profile ?? owner.profile(signal);
+    },
+    async restoreHistory(signal, onMessages) {
+      const publicChat = await sdk(signal);
+      if (!publicChat) return owner.restoreHistory(signal, onMessages);
+      const conversation = await publicChat.connection.resumeOrCreateConversation(signal);
+      const rows = await conversation.read(signal);
+      signal.throwIfAborted();
+      onMessages(rows.flatMap(({ content, response }) => [
+        { role: 'user', content },
+        ...(response ? [{ role: 'assistant', content: response }] : []),
+      ]));
+      return rows.some(active);
+    },
+    async sendMessage(content, history, signal) {
+      const publicChat = await sdk(signal);
+      if (!publicChat) return owner.sendMessage(content, history, signal);
+      const conversation = await publicChat.connection.resumeOrCreateConversation(signal);
+      let turn = pending.get(history);
+      if (turn?.content !== content || turn?.conversationId !== conversation.id) {
+        turn = { id: crypto.randomUUID(), content, conversationId: conversation.id };
+        pending.set(history, turn);
+      }
+      let row = await conversation.send(content, { id: turn.id, signal });
+      while (active(row)) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        signal.throwIfAborted();
+        const rows = await conversation.read(signal);
+        row = rows.find(item => item.id === turn.id);
+      }
+      pending.delete(history);
+      if (row?.status === 'completed' && row.response?.trim()) return row.response;
+      throw new Error('Agent chưa trả lời.');
     },
   };
 }
