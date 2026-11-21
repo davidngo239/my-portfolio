@@ -32,7 +32,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. Requires Node.js **22.12+**.
+Open **http://127.0.0.1:5179**. Requires Node.js **22.12+**.
 
 | Command | Purpose |
 | :--- | :--- |

@@ -30,4 +30,4 @@ Mỗi tab tự nhận khóa phiên riêng trong bộ nhớ. Chat công khai cấ
 
 ## Kiểm thử cục bộ
 
-Ví dụ dùng Monitor `http://127.0.0.1:3000` và portfolio `http://127.0.0.1:5179`. Đặt `WEBSITE_CONNECT_DEV_ORIGIN=http://127.0.0.1:5179` cho Monitor phát triển. Website production cần HTTPS. [Kế hoạch thiết kế ban đầu](WEBSITE_CONNECT_PLAN.md) ghi lại các phương án đã xem xét.
+Đặt `VITE_WEBSITE_CONNECT_URL=http://127.0.0.1:5173` trong `.env.development.local` để SDK dùng Monitor web cho cả API lẫn trang đăng nhập. Mở portfolio tại `http://127.0.0.1:5179/` và đặt `WEBSITE_CONNECT_DEV_ORIGIN=http://127.0.0.1:5179` trên backend. URL portfolio phải khớp với URL đã xác minh trong Monitor. Website production cần HTTPS. [Kế hoạch thiết kế ban đầu](WEBSITE_CONNECT_PLAN.md) ghi lại các phương án đã xem xét.
