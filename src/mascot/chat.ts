@@ -23,7 +23,7 @@ export function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promis
   });
 }
 export const demoChatProvider: MascotChatProvider = {
-  label: 'Demo · không kết nối AI',
+  label: 'Demo AGI Agent',
   async sendMessage(message, _history, signal) {
     signal.throwIfAborted();
     if (/chào|hello|hi\b/i.test(message)) return 'Chào bạn! Mình là Bii, bạn đồng hành trong studio. Đây là hội thoại demo, chưa kết nối AI.';

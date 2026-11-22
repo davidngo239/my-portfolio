@@ -98,6 +98,26 @@ test('Bii chat targets the verified site agent and reuses a turn after an uncert
 
 });
 
+test('Bii replies with the local demo if Website Connect is missing or disabled', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {
+    coolkitsAgentWeb: {
+      async getProfile() {
+        throw Object.assign(new Error('Website connection is not enabled'), { status: 404 });
+      },
+    },
+  } });
+  t.after(() => { if (previous) Object.defineProperty(globalThis, 'window', previous); else delete globalThis.window; });
+  const provider = monitorChatProvider('site', async path => {
+    assert.equal(path, '/api/v1/website-connect');
+    return Response.json({ sites: [] });
+  });
+  const signal = new AbortController().signal;
+  assert.equal(await provider.profile(signal), undefined);
+  assert.equal(await provider.restoreHistory(signal, () => assert.fail('Unexpected history')), undefined);
+  assert.match(await provider.sendMessage('Chào', [], signal), /demo/);
+});
+
 const floor = { id:'floor',left:0,right:800,top:510,bottom:530 };
 const card = { id:'card',left:150,right:300,top:380,bottom:500 };
 const advance = (pet, seconds, platforms = [floor, card], start = 0) => {

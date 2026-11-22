@@ -14,6 +14,7 @@ export default function ChatPopup({ messages, onMessages, onClose, onMinimize, o
   const role = profile?.role || provider.label;
   const loginRequired = errorCode === 'WEBSITE_LOGIN_REQUIRED' || provider.signInRequired?.();
   const signInAvailable = provider.signInAvailable?.();
+  const showSignIn = signInAvailable && (loginRequired || errorCode === 'WEBSITE_VISITOR_LIMIT');
   async function signIn() {
     setSigningIn(true);
     try { await provider.signIn(); } catch (failure) { setError(failure.message); setSigningIn(false); }
@@ -91,7 +92,7 @@ export default function ChatPopup({ messages, onMessages, onClose, onMinimize, o
       {retry.current && !loginRequired && !['WEBSITE_SITE_LIMIT', 'WEBSITE_WORKSPACE_LIMIT', 'WEBSITE_VISITOR_LIMIT', 'WEBSITE_NETWORK_LIMIT'].includes(errorCode) &&
         <button type="button" onClick={() => send(retry.current.text, retry.current.history)}>Thử lại</button>}
     </div>}
-    {signInAvailable && <div className="mascot-error">
+    {showSignIn && <div className="mascot-error">
       <button type="button" disabled={signingIn} onClick={() => void signIn()}>
         {loginRequired ? 'Đăng nhập để chat' : errorCode === 'WEBSITE_VISITOR_LIMIT' ? 'Đăng nhập để dùng thêm' : 'Đăng nhập'}
       </button>

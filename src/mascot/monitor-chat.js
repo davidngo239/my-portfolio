@@ -1,3 +1,7 @@
+import { demoChatProvider } from './chat.ts';
+
+const unavailable = () => Object.assign(new Error('Website chưa bật chat với agent.'), { code: 'WEBSITE_CHAT_DISABLED' });
+
 const contextMarker = '\n\n[Ngữ cảnh từ giao diện portfolio]\n';
 
 function ownerChatProvider(siteId, request) {
@@ -10,15 +14,18 @@ function ownerChatProvider(siteId, request) {
       ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     });
     const data = await response.json().catch(() => null);
-    if (response.status === 401) throw new Error('Bạn cần đăng nhập Monitor trên 127.0.0.1 để chat với agent.');
+    if (response.status === 401) throw Object.assign(new Error('Bạn cần đăng nhập Monitor trên 127.0.0.1 để chat với agent.'), { status: 401 });
     if (!response.ok) throw Object.assign(new Error(data?.error?.message || 'Không kết nối được với Monitor.'), { status: response.status });
     return data;
   }
 
   async function assignedAgent(signal) {
-    const { sites } = await api('/website-connect', signal);
+    const { sites } = await api('/website-connect', signal).catch(error => {
+      if ([401, 404].includes(error.status)) throw unavailable();
+      throw error;
+    });
     const site = sites.find(site => site._id === siteId && site.verifiedAt && site.autoAgentId);
-    if (!site) throw new Error('Monitor chưa xác minh website hoặc chưa gán agent cho cuộc trò chuyện.');
+    if (!site) throw unavailable();
     return site.autoAgentId;
   }
 
@@ -89,7 +96,6 @@ function ownerChatProvider(siteId, request) {
 export function monitorChatProvider(siteId, request = fetch, { allowOwnerFallback = !!siteId } = {}) {
   const owner = allowOwnerFallback ? ownerChatProvider(siteId, request) : null;
   const connection = () => globalThis.window?.coolkitsAgentWeb;
-  const unavailable = () => Object.assign(new Error('Website chưa bật chat với agent.'), { code: 'WEBSITE_CHAT_DISABLED' });
   const pending = new WeakMap();
   async function sdk(signal) {
     const web = connection();
@@ -99,9 +105,19 @@ export function monitorChatProvider(siteId, request = fetch, { allowOwnerFallbac
       signal.throwIfAborted();
       return { connection: web, profile };
     } catch (error) {
-      if (error.code === 'WEBSITE_CHAT_DISABLED') return null;
+      if (error.code === 'WEBSITE_CHAT_DISABLED' || error.status === 404) return null;
       throw error;
     }
+  }
+  async function ownerOrDemo(useOwner, useDemo) {
+    if (owner) {
+      try {
+        return await useOwner();
+      } catch (error) {
+        if (error.code !== 'WEBSITE_CHAT_DISABLED') throw error;
+      }
+    }
+    return useDemo?.();
   }
   const active = row => ['queued', 'running'].includes(row?.status);
   return {
@@ -109,7 +125,7 @@ export function monitorChatProvider(siteId, request = fetch, { allowOwnerFallbac
     timeoutMs: 120000,
     signInAvailable() {
       const web = connection();
-      return typeof web?.signIn === 'function' && (web.accessTier === 'guest' || ['login-required', 'challenge-required'].includes(web.status));
+      return typeof web?.signIn === 'function' && (web.accessTier === 'guest' || web.status === 'login-required');
     },
     signInRequired: () => connection()?.status === 'login-required',
     async signIn() {
@@ -118,11 +134,11 @@ export function monitorChatProvider(siteId, request = fetch, { allowOwnerFallbac
       await web.signIn();
     },
     async profile(signal) {
-      return (await sdk(signal))?.profile ?? owner?.profile(signal);
+      return (await sdk(signal))?.profile ?? ownerOrDemo(() => owner.profile(signal));
     },
     async restoreHistory(signal, onMessages) {
       const publicChat = await sdk(signal);
-      if (!publicChat) return owner?.restoreHistory(signal, onMessages);
+      if (!publicChat) return ownerOrDemo(() => owner.restoreHistory(signal, onMessages));
       const conversation = await publicChat.connection.resumeOrCreateConversation(signal);
       const rows = await conversation.read(signal);
       signal.throwIfAborted();
@@ -135,8 +151,10 @@ export function monitorChatProvider(siteId, request = fetch, { allowOwnerFallbac
     async sendMessage(content, history, signal) {
       const publicChat = await sdk(signal);
       if (!publicChat) {
-        if (!owner) throw unavailable();
-        return owner.sendMessage(content, history, signal);
+        return ownerOrDemo(
+          () => owner.sendMessage(content, history, signal),
+          () => demoChatProvider.sendMessage(content, history, signal),
+        );
       }
       const conversation = await publicChat.connection.resumeOrCreateConversation(signal);
       let turn = pending.get(history);

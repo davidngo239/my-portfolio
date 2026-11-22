@@ -15,7 +15,7 @@
 
 Portfolio đã chứa SDK và adapter Bii. Dùng `VITE_WEBSITE_CONNECT_URL`, `VITE_WEBSITE_CONNECT_SITE_ID` và `VITE_WEBSITE_CONNECT_PROOF` ở bước build để Vite tự chèn đoạn nhúng và mã xác minh. Cả ba giá trị này xuất hiện trong HTML. Khóa chống bot và khóa dùng cho giới hạn lưu lượng được cấu hình riêng trên máy chủ Monitor.
 
-Với chế độ **Công khai**, Monitor cần `WEBSITE_CHAT_RATE_KEY`, `WEBSITE_CHAT_TURNSTILE_SITE_KEY` và `WEBSITE_CHAT_TURNSTILE_SECRET`. Widget Turnstile phải cho phép hostname của profile. Nếu profile dùng CSP, cho phép script và iframe từ `https://challenges.cloudflare.com`, cùng kết nối đến Monitor trong `connect-src`. Chế độ **Yêu cầu đăng nhập** dùng tài khoản AI Automation và cần đường dẫn `/website-chat/authorize` trên Monitor.
+Với chế độ **Công khai**, Monitor cần `WEBSITE_CHAT_RATE_KEY`. Nếu profile dùng CSP, cho phép kết nối đến Monitor trong `connect-src`. Chế độ **Yêu cầu đăng nhập** dùng tài khoản AI Automation và cần đường dẫn `/website-chat/authorize` trên Monitor.
 
 ## Adapter và tool
 
@@ -30,4 +30,4 @@ Mỗi tab tự nhận khóa phiên riêng trong bộ nhớ. Chat công khai cấ
 
 ## Kiểm thử cục bộ
 
-Đặt `VITE_WEBSITE_CONNECT_URL=http://127.0.0.1:5173` trong `.env.development.local` để SDK dùng Monitor web cho cả API lẫn trang đăng nhập. Mở portfolio tại `http://127.0.0.1:5179/` và đặt `WEBSITE_CONNECT_DEV_ORIGIN=http://127.0.0.1:5179` trên backend. URL portfolio phải khớp với URL đã xác minh trong Monitor. Website production cần HTTPS. [Kế hoạch thiết kế ban đầu](WEBSITE_CONNECT_PLAN.md) ghi lại các phương án đã xem xét.
+Đặt `VITE_WEBSITE_CONNECT_URL=http://127.0.0.1:3000` trong `.env.development.local`. Mở portfolio tại `http://127.0.0.1:5179/` và đặt `WEBSITE_CONNECT_DEV_ORIGIN=http://127.0.0.1:5179` trên backend. URL portfolio phải khớp với URL đã xác minh trong Monitor. Website production cần HTTPS. [Kế hoạch thiết kế ban đầu](WEBSITE_CONNECT_PLAN.md) ghi lại các phương án đã xem xét.
