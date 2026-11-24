@@ -118,6 +118,14 @@ test('Bii replies with the local demo if Website Connect is missing or disabled'
   assert.match(await provider.sendMessage('Chào', [], signal), /demo/);
 });
 
+test('Bii replies with the demo when the local Monitor proxy fails before chat starts', async () => {
+  const provider = monitorChatProvider('site', async path => {
+    assert.equal(path, '/api/v1/website-connect');
+    return new Response('Bad Gateway', { status: 502 });
+  });
+  assert.match(await provider.sendMessage('Chào', [], new AbortController().signal), /demo/);
+});
+
 const floor = { id:'floor',left:0,right:800,top:510,bottom:530 };
 const card = { id:'card',left:150,right:300,top:380,bottom:500 };
 const advance = (pet, seconds, platforms = [floor, card], start = 0) => {

@@ -20,9 +20,9 @@ function ownerChatProvider(siteId, request) {
   }
 
   async function assignedAgent(signal) {
-    const { sites } = await api('/website-connect', signal).catch(error => {
-      if ([401, 404].includes(error.status)) throw unavailable();
-      throw error;
+    const { sites } = await api('/website-connect', signal).catch(() => {
+      signal.throwIfAborted();
+      throw unavailable();
     });
     const site = sites.find(site => site._id === siteId && site.verifiedAt && site.autoAgentId);
     if (!site) throw unavailable();
@@ -105,7 +105,8 @@ export function monitorChatProvider(siteId, request = fetch, { allowOwnerFallbac
       signal.throwIfAborted();
       return { connection: web, profile };
     } catch (error) {
-      if (error.code === 'WEBSITE_CHAT_DISABLED' || error.status === 404) return null;
+      signal.throwIfAborted();
+      if (error.code === 'WEBSITE_CHAT_DISABLED' || error.status === 404 || error.status >= 500 || error instanceof TypeError || error.name === 'TimeoutError') return null;
       throw error;
     }
   }
