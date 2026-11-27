@@ -4,24 +4,24 @@
   "alias": "David Ngo",
   "brand": "Anh Dev Capital",
   "experienceYears": "8+",
-  "title": "Technology Engineer, Blockchain & AI",
+  "title": "Engineering Beyond Boundaries",
   "focus": "Digital engineering / Web, Blockchain & AI",
   "email": "ngohung2395@gmail.com",
   "phone": "0824226777",
   "location": "Go Vap, Ho Chi Minh City, Vietnam",
   "birthDate": "02/03/1995",
-  "summary": "I design and improve digital products, with a focus on usability, performance, SEO and reliable delivery.",
+  "summary": "Where vision takes form and innovation knows no boundaries. At the convergence of Web, Blockchain and Artificial Intelligence, new possibilities emerge, redefining how ideas evolve, systems connect and the future unfolds. Not simply following the evolution of technology, but exploring what lies beyond it.",
   "strengths": [
-    "System design and product development",
-    "Website performance, SEO and debugging",
-    "Team leadership, planning and code review",
-    "Testing, deployment and quality assurance"
+    "System architecture and digital product engineering",
+    "Performance optimization, technical SEO and engineering excellence",
+    "Technical leadership, strategic planning and code quality",
+    "Quality engineering, automated testing and reliable delivery"
   ],
   "hobbies": [
-    "Learning new technology",
+    "Exploring emerging technologies",
     "Badminton",
     "Swimming",
-    "Gym and exercise"
+    "Fitness and strength training"
   ],
   "activities": [
     "Company football and team picnics",
@@ -31,7 +31,7 @@
     "Vietnamese",
     "English - intermediate"
   ],
-  "goal": "Contribute my skills to meaningful products, keep learning and work with people who respect and learn from one another.",
+  "goal": "Driven by meaningful innovation, ambitious ideas and the pursuit of exceptional digital products. Continuously exploring new possibilities at the intersection of engineering and technology.",
   "education": [
     {
       "title": "Electronics and Communication Engineering Technology",
@@ -51,25 +51,25 @@
       "role": "Senior Software Engineer",
       "company": "AXON (onsite)",
       "period": "Oct 2024 - Present (as listed in CV)",
-      "summary": "Product maintenance and development, feature delivery, device integrations, automated testing, planning and collaboration with product managers."
+      "summary": "Product engineering and evolution, feature development, device integrations, automated testing, technical planning and cross-functional collaboration."
     },
     {
       "role": "Full-Stack Engineer",
       "company": "Space T Company Limited",
       "period": "1 year 2 months",
-      "summary": "Platform, admin and partner apps, real-time chat, social features, APIs, performance, SEO and deployment."
+      "summary": "End-to-end platform engineering across admin and partner applications, real-time communication, social features, APIs, performance optimization, SEO and deployment."
     },
     {
       "role": "Front-End Developer / Front-End Leader",
       "company": "TuoiTreSoft Technology",
       "period": "3 years 7 months",
-      "summary": "Feature analysis, team planning, task allocation, architecture, delivery and code review across insurance, wallet and learning platforms."
+      "summary": "Technical leadership across insurance, digital wallet and learning platforms, covering architecture, engineering strategy, team coordination, delivery and code quality."
     },
     {
       "role": "Front-End Developer",
       "company": "Namtech Solutions Pte Ltd",
       "period": "6 months",
-      "summary": "Web applications for commerce, travel, editorial and agency work."
+      "summary": "Development of digital experiences across e-commerce, travel, editorial and agency platforms."
     }
   ]
 }
