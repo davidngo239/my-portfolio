@@ -4,7 +4,7 @@ const HeroTitle3D = lazy(() => import('./HeroTitle3D'));
 
 export default function HeroIntro({ active, motion, ready, onReady, onProfile, onProjects }) {
   return <section className="intro sculpture-intro" id="intro" inert={!active} aria-hidden={!active}>
-    <h1 tabIndex={-1} className="accessible-title">Beyond the ordinary. Code. Intelligence. Possibility.</h1>
+    <h1 tabIndex={-1} className="accessible-title">Anh Dev Capital | David Ngo, Software Engineer</h1>
     <div className="hero-message">
       <Suspense fallback={<div className="hero-3d-stage" aria-hidden="true" />}><HeroTitle3D motion={motion} ready={ready} onReady={onReady} /></Suspense>
     </div>

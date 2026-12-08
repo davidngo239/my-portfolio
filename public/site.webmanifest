@@ -1,0 +1,12 @@
+{
+  "name": "Anh Dev Capital",
+  "short_name": "ADev Capital",
+  "lang": "en",
+  "start_url": "/",
+  "theme_color": "#0c0918",
+  "background_color": "#0c0918",
+  "icons": [
+    { "src": "/icons/anhdevcapital-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/anhdevcapital-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

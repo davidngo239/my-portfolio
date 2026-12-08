@@ -76,7 +76,7 @@ function App() {
     <div className="shade"/>
     <div className="right-atmosphere" aria-hidden="true"><div className="aurora aurora-violet"/><div className="aurora aurora-blue"/></div>
     <header>
-      <a href="#intro" className="brand" onClick={()=>goTo(0)} aria-label="ADev Capital studio"><img className="brand-logo" src="/images/anhdevcapital-logo.png" alt="" width="48" height="48"/><span className="brand-wordmark">ADev <em>Capital</em><small>{profile.title}</small></span></a>
+      <a href="#intro" className="brand" onClick={()=>goTo(0)} aria-label="ADev Capital studio"><img className="brand-logo" src="/icons/anhdevcapital-48.png" srcSet="/icons/anhdevcapital-96.png 2x, /icons/anhdevcapital-192.png 4x" alt="" width="48" height="48"/><span className="brand-wordmark">ADev <em>Capital</em><small>{profile.title}</small></span></a>
       <nav className="studio-dock" aria-label="Studio navigation">{[['Studio',0],['About',1],['Work',2],['Loved',TIMELINE_START],['Milestones',CREDENTIAL_SCREEN],['Connect',CONTACT_SCREEN]].filter(([,index])=>VISIBLE_SCREENS.includes(index)).map(([name,index])=>{const selected=screen===index;return <button key={name} className={selected?'active':''} aria-current={selected?'page':undefined} onClick={()=>goTo(index)}><span className="studio-label">{name}</span></button>;})}</nav>
       <button className="cv-link" onClick={()=>goTo(1)}><span>About me</span></button>
     </header>
